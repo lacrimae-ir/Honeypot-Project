@@ -163,28 +163,28 @@ export const SERVICE_SHARES: ServiceShare[] = [
     name: "Web (HTTP/HTTPS)",
     key: "web",
     percentage: 41.2,
-    color: "#3b82f6", // Electric Blue
+    color: "#3b82f6", // Cobalt Blue
     count: 117289,
   },
   {
     name: "SSH",
     key: "ssh",
     percentage: 22.8,
-    color: "#06b6d4", // Cyan
+    color: "#38bdf8", // Sky Blue
     count: 64918,
   },
   {
     name: "RDP",
     key: "rdp",
     percentage: 14.6,
-    color: "#8b5cf6", // Violet
+    color: "#f43f5e", // Coral / Salmon
     count: 41570,
   },
   {
     name: "FTP",
     key: "ftp",
     percentage: 8.7,
-    color: "#f43f5e", // Rose
+    color: "#c084fc", // Mauve / Purple
     count: 24771,
   },
   {
@@ -198,7 +198,7 @@ export const SERVICE_SHARES: ServiceShare[] = [
     name: "Other",
     key: "other",
     percentage: 6.4,
-    color: "#10b981", // Emerald
+    color: "#14b8a6", // Teal
     count: 18246,
   },
 ];

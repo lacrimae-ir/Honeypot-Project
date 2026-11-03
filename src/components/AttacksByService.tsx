@@ -15,11 +15,13 @@ export const AttacksByService: React.FC = () => {
           <p className="mt-0.5 text-xs text-zinc-400">Share of attacks · Last 24 hours</p>
         </div>
 
-        {/* Segmented Stacked Progress Bar */}
+        {/* Segmented Stacked Progress Bar - Perfectly flat, uniform height, zero jumping */}
         <div className="relative mt-2">
-          <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-zinc-800/60 p-0.5 gap-0.5">
-            {SERVICE_SHARES.map((item) => {
+          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-800/80">
+            {SERVICE_SHARES.map((item, index) => {
               const isHovered = activeKey === item.key;
+              const isDimmed = activeKey !== null && !isHovered;
+
               return (
                 <div
                   key={item.key}
@@ -29,8 +31,10 @@ export const AttacksByService: React.FC = () => {
                     width: `${item.percentage}%`,
                     backgroundColor: item.color,
                   }}
-                  className={`h-full rounded-xs transition-all duration-200 cursor-pointer ${
-                    isHovered ? "brightness-125 scale-y-110 shadow-sm" : "opacity-90"
+                  className={`h-full transition-opacity duration-150 cursor-pointer ${
+                    index !== 0 ? "border-l-[1.5px] border-[#0e1320]" : ""
+                  } ${isDimmed ? "opacity-35" : "opacity-100"} ${
+                    isHovered ? "brightness-115" : ""
                   }`}
                   title={`${item.name}: ${item.percentage}%`}
                 />
@@ -39,23 +43,24 @@ export const AttacksByService: React.FC = () => {
           </div>
         </div>
 
-        {/* Breakdown Legend Grid */}
-        <div className="mt-6 space-y-3">
+        {/* Breakdown Legend - Clean single-column list with uniform vertical rhythm */}
+        <div className="mt-6 divide-y divide-zinc-800/50">
           {SERVICE_SHARES.map((item) => {
             const isHovered = activeKey === item.key;
+            const isDimmed = activeKey !== null && !isHovered;
 
             return (
               <div
                 key={item.key}
                 onMouseEnter={() => setActiveKey(item.key)}
                 onMouseLeave={() => setActiveKey(null)}
-                className={`flex items-center justify-between rounded-md px-2 py-1.5 transition-colors cursor-pointer ${
-                  isHovered ? "bg-zinc-800/40" : "hover:bg-zinc-800/20"
-                }`}
+                className={`flex items-center justify-between py-2 transition-all cursor-pointer ${
+                  isHovered ? "bg-zinc-800/30 px-2 rounded-md -mx-2" : "hover:text-white"
+                } ${isDimmed ? "opacity-40" : "opacity-100"}`}
               >
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    className="h-2 w-2 rounded-full shrink-0"
                     style={{ backgroundColor: item.color }}
                   />
                   <span className="text-xs font-medium text-zinc-300">{item.name}</span>
