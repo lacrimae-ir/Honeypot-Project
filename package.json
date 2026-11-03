@@ -1,43 +1,33 @@
 {
-  "name": "global-honeypot-dashboard",
-  "version": "0.1.0",
+  "name": "global-honeypot-project",
+  "version": "1.0.0",
   "private": true,
+  "description": "Global Honeypot Network monorepo containing frontend dashboard and backend services",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix frontend run start",
+    "lint": "npm --prefix frontend run lint",
+    "lint:fix": "npm --prefix frontend run lint:fix",
+    "format": "npm --prefix frontend run format",
+    "format:check": "npm --prefix frontend run format:check",
     "prepare": "husky"
   },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{json,css,md}": [
-      "prettier --write"
-    ]
-  },
-  "dependencies": {
-    "lucide-react": "^1.66.0",
-    "next": "16.4.4",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
-  },
   "devDependencies": {
-    "@tailwindcss/turbopack": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
-    "prettier": "^3.9.10",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "prettier": "^3.9.10"
+  },
+  "lint-staged": {
+    "frontend/**/*.{js,jsx,ts,tsx}": [
+      "npm --prefix frontend run lint:fix",
+      "npx prettier --write"
+    ],
+    "frontend/**/*.{json,css,md}": [
+      "npx prettier --write"
+    ],
+    "backend/**/*.{json,md}": [
+      "npx prettier --write"
+    ]
   }
 }
