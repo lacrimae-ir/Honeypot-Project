@@ -44,19 +44,3 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #334155;
 }
-
-@keyframes pulseGlow {
-  0%,
-  100% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.3;
-    transform: scale(1.3);
-  }
-}
-
-.radar-ping {
-  animation: pulseGlow 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
-}

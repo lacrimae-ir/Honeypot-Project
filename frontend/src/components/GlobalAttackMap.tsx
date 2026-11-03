@@ -67,7 +67,7 @@ export const GlobalAttackMap: React.FC = () => {
   ];
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
+    <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
       {/* Header */}
       <div className="flex items-start justify-between pb-3">
         <div>
@@ -167,7 +167,7 @@ export const GlobalAttackMap: React.FC = () => {
                 onMouseLeave={() => setHoveredContinent(null)}
                 className="cursor-pointer transition-all duration-200"
               >
-                {/* Outer animated radar ping ring */}
+                {/* Outer radar ring */}
                 <circle
                   cx={node.cx}
                   cy={node.cy}
@@ -176,7 +176,6 @@ export const GlobalAttackMap: React.FC = () => {
                   stroke={isPeak ? "#f43f5e" : "#38bdf8"}
                   strokeWidth="1.2"
                   strokeOpacity="0.4"
-                  className="radar-ping"
                 />
 
                 {/* Medium glowing circle */}

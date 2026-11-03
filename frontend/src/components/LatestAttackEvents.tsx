@@ -10,7 +10,7 @@ export const LatestAttackEvents: React.FC = () => {
   const [isStreaming, setIsStreaming] = useState(true);
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
+    <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
       {/* Header */}
       <div>
         <div className="flex items-start justify-between pb-3">
@@ -94,7 +94,7 @@ export const LatestAttackEvents: React.FC = () => {
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 pt-3 border-t border-zinc-800/70 flex items-center justify-between text-[11px] text-zinc-500">
+      <div className="mt-auto pt-3 border-t border-zinc-800/70 flex items-center justify-between text-[11px] text-zinc-500">
         <span className="flex items-center gap-1.5">
           <Terminal className="h-3 w-3 text-zinc-500" />
           Auto-triaged by CTI Classifier
