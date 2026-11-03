@@ -1,68 +1,145 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useState } from "react";
+import { Navbar } from "../components/Navbar";
+import { PageHeader } from "../components/PageHeader";
+import { KpiCards } from "../components/KpiCards";
+import { GlobalAttackMap } from "../components/GlobalAttackMap";
+import { LatestAttackEvents } from "../components/LatestAttackEvents";
+import { AttacksByService } from "../components/AttacksByService";
+import { AttacksTrendChart } from "../components/AttacksTrendChart";
+import { TopTargetedServices } from "../components/TopTargetedServices";
+import { HoneypotServicesTable } from "../components/HoneypotServicesTable";
+import { FooterBanner } from "../components/FooterBanner";
+import { KPI_METRICS } from "../data/mockData";
+import { KpiMetric } from "../types/honeypot";
+
+export default function HoneypotDashboardPage() {
+  const [activeTab, setActiveTab] = useState("overview");
+  const [timeRange, setTimeRange] = useState("24h");
+  const [lastUpdated, setLastUpdated] = useState("Oct 30, 2024 · 05:12 UTC");
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [metrics, setMetrics] = useState<KpiMetric[]>(KPI_METRICS);
+
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      const now = new Date();
+      const hours = String(now.getUTCHours()).padStart(2, "0");
+      const mins = String(now.getUTCMinutes()).padStart(2, "0");
+      setLastUpdated(`Oct 30, 2024 · ${hours}:${mins} UTC`);
+      setIsRefreshing(false);
+    }, 500);
+  };
+
+  const handleTimeRangeChange = (range: string) => {
+    setTimeRange(range);
+    if (range === "1h") {
+      setMetrics([
+        {
+          id: "total_attacks",
+          label: "Total Attacks (1h)",
+          value: "11,864",
+          changePercent: 14,
+          changeDirection: "up",
+          comparisonText: "vs. previous 1h",
+          isPositiveBad: true,
+        },
+        {
+          id: "unique_ips",
+          label: "Unique IPs",
+          value: "2,185",
+          changePercent: 8,
+          changeDirection: "up",
+          comparisonText: "vs. previous 1h",
+          isPositiveBad: true,
+        },
+        {
+          id: "countries",
+          label: "Countries",
+          value: "68",
+          changePercent: 5,
+          changeDirection: "up",
+          comparisonText: "vs. previous 1h",
+          isPositiveBad: false,
+        },
+      ]);
+    } else if (range === "7d") {
+      setMetrics([
+        {
+          id: "total_attacks",
+          label: "Total Attacks (7d)",
+          value: "1,942,810",
+          changePercent: 42,
+          changeDirection: "up",
+          comparisonText: "vs. previous 7d",
+          isPositiveBad: true,
+        },
+        {
+          id: "unique_ips",
+          label: "Unique IPs",
+          value: "184,920",
+          changePercent: 31,
+          changeDirection: "up",
+          comparisonText: "vs. previous 7d",
+          isPositiveBad: true,
+        },
+        {
+          id: "countries",
+          label: "Countries",
+          value: "164",
+          changePercent: 12,
+          changeDirection: "up",
+          comparisonText: "vs. previous 7d",
+          isPositiveBad: false,
+        },
+      ]);
+    } else {
+      setMetrics(KPI_METRICS);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="min-h-screen bg-[#090d16] text-zinc-100 selection:bg-sky-500/30 selection:text-sky-200">
+      {/* Top Global Navigation */}
+      <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
+
+      {/* Main Container - Fluid edge-to-edge as per anti-slop guidelines */}
+      <main className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* Page Header with Time Range & Last Updated */}
+        <PageHeader
+          timeRange={timeRange}
+          onTimeRangeChange={handleTimeRangeChange}
+          lastUpdated={lastUpdated}
+          onRefresh={handleRefresh}
+          isRefreshing={isRefreshing}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+        {/* Row 1: KPI Metrics Band */}
+        <KpiCards metrics={metrics} />
+
+        {/* Row 2: Spatial Distribution (World Map) & Live Events Feed */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-7 flex flex-col">
+            <GlobalAttackMap />
+          </div>
+          <div className="lg:col-span-5 flex flex-col">
+            <LatestAttackEvents />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Row 3: Middle Analytical Cards (Service Share, 7-day Trend, Top Ports) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <AttacksByService />
+          <AttacksTrendChart />
+          <TopTargetedServices />
         </div>
+
+        {/* Row 4: Honeypot Services Data Table */}
+        <HoneypotServicesTable />
+
+        {/* Footer Callout Strip & Platform Metadata */}
+        <FooterBanner />
       </main>
     </div>
   );
