@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Navbar } from "../components/Navbar";
 import { PageHeader } from "../components/PageHeader";
 import { KpiCards } from "../components/KpiCards";
@@ -11,15 +11,35 @@ import { AttacksTrendChart } from "../components/AttacksTrendChart";
 import { TopTargetedServices } from "../components/TopTargetedServices";
 import { HoneypotServicesTable } from "../components/HoneypotServicesTable";
 import { FooterBanner } from "../components/FooterBanner";
+import { ThreatIntelligenceView } from "../components/threat-intel/ThreatIntelligenceView";
+import { AboutView } from "../components/about/AboutView";
 import { KPI_METRICS } from "../data/mockData";
 import { KpiMetric } from "../types/honeypot";
 
 export default function HoneypotDashboardPage() {
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState("about");
   const [timeRange, setTimeRange] = useState("24h");
   const [lastUpdated, setLastUpdated] = useState("Oct 30, 2024 · 05:12 UTC");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [metrics, setMetrics] = useState<KpiMetric[]>(KPI_METRICS);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace("#", "");
+      if (hash) {
+        setActiveTab(hash);
+      }
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      window.location.hash = tab;
+    }
+  };
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -102,44 +122,52 @@ export default function HoneypotDashboardPage() {
   return (
     <div className="min-h-screen bg-[#090d16] text-zinc-100 selection:bg-sky-500/30 selection:text-sky-200">
       {/* Top Global Navigation */}
-      <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
+      <Navbar activeTab={activeTab} onTabChange={handleTabChange} />
 
-      {/* Main Container - Fluid edge-to-edge as per anti-slop guidelines */}
+      {/* Main Container */}
       <main className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Page Header with Time Range & Last Updated */}
-        <PageHeader
-          timeRange={timeRange}
-          onTimeRangeChange={handleTimeRangeChange}
-          lastUpdated={lastUpdated}
-          onRefresh={handleRefresh}
-          isRefreshing={isRefreshing}
-        />
+        {activeTab === "about" ? (
+          <AboutView />
+        ) : activeTab === "threat-intel" ? (
+          <ThreatIntelligenceView />
+        ) : (
+          <>
+            {/* Page Header with Time Range & Last Updated */}
+            <PageHeader
+              timeRange={timeRange}
+              onTimeRangeChange={handleTimeRangeChange}
+              lastUpdated={lastUpdated}
+              onRefresh={handleRefresh}
+              isRefreshing={isRefreshing}
+            />
 
-        {/* Row 1: KPI Metrics Band */}
-        <KpiCards metrics={metrics} />
+            {/* Row 1: KPI Metrics Band */}
+            <KpiCards metrics={metrics} />
 
-        {/* Row 2: Spatial Distribution (World Map) & Live Events Feed */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 flex flex-col h-full">
-            <GlobalAttackMap />
-          </div>
-          <div className="lg:col-span-5 flex flex-col h-full">
-            <LatestAttackEvents />
-          </div>
-        </div>
+            {/* Row 2: Spatial Distribution (World Map) & Live Events Feed */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              <div className="lg:col-span-7 flex flex-col h-full">
+                <GlobalAttackMap />
+              </div>
+              <div className="lg:col-span-5 flex flex-col h-full">
+                <LatestAttackEvents />
+              </div>
+            </div>
 
-        {/* Row 3: Middle Analytical Cards (Service Share, 7-day Trend, Top Ports) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          <AttacksByService />
-          <AttacksTrendChart />
-          <TopTargetedServices />
-        </div>
+            {/* Row 3: Middle Analytical Cards (Service Share, 7-day Trend, Top Ports) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              <AttacksByService />
+              <AttacksTrendChart />
+              <TopTargetedServices />
+            </div>
 
-        {/* Row 4: Honeypot Services Data Table */}
-        <HoneypotServicesTable />
+            {/* Row 4: Honeypot Services Data Table */}
+            <HoneypotServicesTable />
 
-        {/* Footer Callout Strip & Platform Metadata */}
-        <FooterBanner />
+            {/* Footer Callout Strip & Platform Metadata */}
+            <FooterBanner />
+          </>
+        )}
       </main>
     </div>
   );

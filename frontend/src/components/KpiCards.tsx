@@ -10,8 +10,8 @@ interface KpiCardsProps {
 
 export const KpiCards: React.FC<KpiCardsProps> = ({ metrics }) => {
   return (
-    <div className="w-full rounded-xl border border-zinc-800/80 bg-[#0e1320] shadow-sm backdrop-blur-sm overflow-hidden">
-      <div className="grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-zinc-800/80">
+    <div className="w-full rounded-xl border border-zinc-700/80 bg-[#0e1320] shadow-sm backdrop-blur-sm overflow-hidden">
+      <div className="grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-zinc-700">
         {metrics.map((metric) => {
           // Coral/Rose for attack volume spikes, Emerald for country breadth
           const isThreatIncrease = metric.isPositiveBad;

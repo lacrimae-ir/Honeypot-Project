@@ -17,6 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
     { id: "sensor-network", label: "Sensor Network" },
     { id: "threat-intel", label: "Threat Intelligence" },
     { id: "reports", label: "Reports" },
+    { id: "about", label: "About" },
   ];
 
   return (
@@ -24,40 +25,40 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Brand Logo & Tagline */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-700/60 bg-gradient-to-br from-zinc-800 to-zinc-900 shadow-inner">
-              <Shield className="h-5 w-5 text-sky-400" />
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-700/60 bg-gradient-to-br from-zinc-800 to-zinc-900 shadow-inner">
+              <Shield className="h-4.5 w-4.5 text-sky-400" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold tracking-tight text-white text-base">
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold tracking-tight text-white text-sm whitespace-nowrap">
                   Global Honeypot Network
                 </span>
-                <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                <span className="hidden sm:inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20">
                   v2.4
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-400 hidden sm:block">
+              <p className="text-[10px] text-zinc-400 hidden sm:block whitespace-nowrap">
                 Real attacks. Real data. A safer internet.
               </p>
             </div>
           </div>
 
           {/* Navigation Tabs */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+          <nav className="hidden md:flex items-center space-x-0.5 lg:space-x-1 shrink-0">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
-                  className={`relative px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                  className={`relative px-2.5 lg:px-3 py-1.5 text-xs lg:text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     isActive ? "text-white font-semibold" : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute inset-x-3 -bottom-[17px] h-[2px] bg-gradient-to-r from-sky-500 to-cyan-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]" />
+                    <span className="absolute inset-x-2 lg:inset-x-2.5 -bottom-[21px] h-[2px] bg-gradient-to-r from-sky-500 to-cyan-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]" />
                   )}
                 </button>
               );
@@ -65,8 +66,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
           </nav>
 
           {/* Right Status Indicator & Actions */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-950/30 px-3 py-1 text-xs text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.15)]">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/30 px-2.5 py-1 text-[11px] text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.15)]">
               <span className="relative flex h-2 w-2">
                 {isLive && (
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -76,9 +77,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
               <span className="font-medium tracking-wide">Live</span>
             </div>
 
-            <div className="hidden lg:flex items-center gap-1.5 text-xs text-zinc-400 border-l border-zinc-800 pl-3">
+            <div className="hidden xl:flex items-center gap-1.5 text-xs text-zinc-400 border-l border-zinc-800 pl-2.5">
               <Radio className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="font-mono">NATS Leafnodes: 6/6 OK</span>
+              <span className="font-mono text-[11px]">NATS: 6/6 OK</span>
             </div>
 
             <a
