@@ -204,13 +204,13 @@ export const SERVICE_SHARES: ServiceShare[] = [
 ];
 
 export const TREND_DATA: DailyTrendPoint[] = [
-  { date: "2024-10-24", label: "Oct 24", attacks: 72400 },
-  { date: "2024-10-25", label: "Oct 25", attacks: 78150 },
-  { date: "2024-10-26", label: "Oct 26", attacks: 83920 },
-  { date: "2024-10-27", label: "Oct 27", attacks: 104200 },
-  { date: "2024-10-28", label: "Oct 28", attacks: 128450 },
-  { date: "2024-10-29", label: "Oct 29", attacks: 114800 },
-  { date: "2024-10-30", label: "Oct 30", attacks: 284732, isPeak: true },
+  { date: "2024-10-24", label: "Oct 24", attacks: 58400 },
+  { date: "2024-10-25", label: "Oct 25", attacks: 84200 },
+  { date: "2024-10-26", label: "Oct 26", attacks: 65100 },
+  { date: "2024-10-27", label: "Oct 27", attacks: 112800 },
+  { date: "2024-10-28", label: "Oct 28", attacks: 138500 },
+  { date: "2024-10-29", label: "Oct 29", attacks: 106400 },
+  { date: "2024-10-30", label: "Oct 30", attacks: 184900, isPeak: true, callout: "284,732" },
 ];
 
 export const TOP_TARGETED_SERVICES: TargetedPort[] = [

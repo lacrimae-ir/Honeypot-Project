@@ -41,6 +41,7 @@ export interface DailyTrendPoint {
   date: string;
   label: string;
   attacks: number;
+  callout?: string;
   isPeak?: boolean;
 }
 

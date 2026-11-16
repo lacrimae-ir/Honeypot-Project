@@ -13,11 +13,23 @@ import { HoneypotServicesTable } from "../components/HoneypotServicesTable";
 import { FooterBanner } from "../components/FooterBanner";
 import { ThreatIntelligenceView } from "../components/threat-intel/ThreatIntelligenceView";
 import { AboutView } from "../components/about/AboutView";
+import { AttackMapView } from "../components/attack-map/AttackMapView";
+import { ServiceOverviewView } from "../components/service-overview/ServiceOverviewView";
+import { LoginView } from "../components/auth/LoginView";
+import { TenantDashboardView } from "../components/tenant/TenantDashboardView";
 import { KPI_METRICS } from "../data/mockData";
 import { KpiMetric } from "../types/honeypot";
 
 export default function HoneypotDashboardPage() {
-  const [activeTab, setActiveTab] = useState("about");
+  const [currentUser, setCurrentUser] = useState<"admin" | "tenant" | null>(() => {
+    if (typeof window !== "undefined") {
+      const hash = window.location.hash.replace("#", "");
+      if (hash === "admin") return "admin";
+      if (hash === "tenant" || hash.startsWith("tenant-")) return "tenant";
+    }
+    return null;
+  });
+  const [activeTab, setActiveTab] = useState("service-overview");
   const [timeRange, setTimeRange] = useState("24h");
   const [lastUpdated, setLastUpdated] = useState("Oct 30, 2024 · 05:12 UTC");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -26,13 +38,34 @@ export default function HoneypotDashboardPage() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace("#", "");
-      if (hash) {
+      if (hash === "admin") {
+        setCurrentUser("admin");
+      } else if (hash === "tenant" || hash.startsWith("tenant-")) {
+        setCurrentUser("tenant");
+      } else if (hash === "login") {
+        setCurrentUser(null);
+      } else if (hash) {
         setActiveTab(hash);
       }
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
+
+  const handleLoginSuccess = (role: "admin" | "tenant") => {
+    setCurrentUser(role);
+    if (typeof window !== "undefined") {
+      window.location.hash = role;
+    }
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    if (typeof window !== "undefined") {
+      window.location.hash = "";
+      window.history.pushState(null, "", "/");
+    }
+  };
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
@@ -119,14 +152,40 @@ export default function HoneypotDashboardPage() {
     }
   };
 
+  if (!currentUser) {
+    return (
+      <main className="fixed inset-0 h-screen max-h-screen w-screen max-w-full overflow-hidden bg-[#090d16]">
+        <LoginView onLoginSuccess={handleLoginSuccess} />
+      </main>
+    );
+  }
+
+  if (currentUser === "tenant") {
+    return (
+      <TenantDashboardView
+        onLogout={handleLogout}
+        onSwitchToAdmin={() => handleLoginSuccess("admin")}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#090d16] text-zinc-100 selection:bg-sky-500/30 selection:text-sky-200">
       {/* Top Global Navigation */}
-      <Navbar activeTab={activeTab} onTabChange={handleTabChange} />
+      <Navbar
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        currentUser={currentUser}
+        onLogout={handleLogout}
+      />
 
       {/* Main Container */}
       <main className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {activeTab === "about" ? (
+        {activeTab === "service-overview" ? (
+          <ServiceOverviewView />
+        ) : activeTab === "attack-map" ? (
+          <AttackMapView />
+        ) : activeTab === "about" ? (
           <AboutView />
         ) : activeTab === "threat-intel" ? (
           <ThreatIntelligenceView />

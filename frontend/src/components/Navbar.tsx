@@ -1,20 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
-import { Shield, Radio, ExternalLink } from "lucide-react";
+import React from "react";
+import { Shield, Lock, LogOut } from "lucide-react";
 
 interface NavbarProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
+  currentUser?: "admin" | "tenant" | null;
+  onLogout?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
-  const [isLive] = useState(true);
-
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  onTabChange,
+  currentUser,
+  onLogout,
+}) => {
   const navItems = [
     { id: "overview", label: "Overview" },
     { id: "attack-map", label: "Attack Map" },
-    { id: "sensor-network", label: "Sensor Network" },
+    { id: "service-overview", label: "Service Overview" },
     { id: "threat-intel", label: "Threat Intelligence" },
     { id: "reports", label: "Reports" },
     { id: "about", label: "About" },
@@ -65,31 +70,31 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange }) => {
             })}
           </nav>
 
-          {/* Right Status Indicator & Actions */}
+          {/* Right User Session & Actions */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/30 px-2.5 py-1 text-[11px] text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.15)]">
-              <span className="relative flex h-2 w-2">
-                {isLive && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                )}
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              <span className="font-medium tracking-wide">Live</span>
-            </div>
-
-            <div className="hidden xl:flex items-center gap-1.5 text-xs text-zinc-400 border-l border-zinc-800 pl-2.5">
-              <Radio className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="font-mono text-[11px]">NATS: 6/6 OK</span>
-            </div>
-
-            <a
-              href="#reports"
-              onClick={() => onTabChange("reports")}
-              className="hidden sm:inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-sky-400 transition-colors"
-            >
-              <span>Docs</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
+            {currentUser ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30 uppercase">
+                  {currentUser}
+                </span>
+                <button
+                  onClick={onLogout}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-zinc-900 hover:bg-rose-950/40 text-zinc-300 hover:text-rose-400 border border-zinc-800 hover:border-rose-500/40 transition-colors cursor-pointer"
+                  title="Log Out"
+                >
+                  <LogOut className="h-3 w-3" />
+                  <span>Log Out</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => onTabChange("login")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 hover:text-sky-300 border border-sky-500/30 shadow-[0_0_12px_rgba(56,189,248,0.15)] transition-all cursor-pointer"
+              >
+                <Lock className="h-3 w-3" />
+                <span>Sign In</span>
+              </button>
+            )}
           </div>
         </div>
 

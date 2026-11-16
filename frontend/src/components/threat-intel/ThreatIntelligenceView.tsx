@@ -14,8 +14,32 @@ import { IocTableCard } from "./IocTableCard";
 import { THREAT_INTEL_KPIS } from "../../data/threatIntelData";
 
 export const ThreatIntelligenceView: React.FC = () => {
-  const [timeRange, setTimeRange] = useState("7d");
+  const [timeRange, setTimeRange] = useState("24h");
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [metrics, setMetrics] = useState(THREAT_INTEL_KPIS);
+  const [lastUpdated, setLastUpdated] = useState("Oct 30, 2024 · 05:12 UTC");
+
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      setIsRefreshing(false);
+      setLastUpdated(
+        new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }) +
+          " · " +
+          new Date().toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "UTC",
+            hour12: false,
+          }) +
+          " UTC"
+      );
+    }, 600);
+  };
 
   const handleTimeRangeChange = (range: string) => {
     setTimeRange(range);
@@ -69,7 +93,9 @@ export const ThreatIntelligenceView: React.FC = () => {
       <ThreatIntelHeader
         timeRange={timeRange}
         onTimeRangeChange={handleTimeRangeChange}
-        lastUpdated="Oct 30, 2024 · 05:12 UTC"
+        lastUpdated={lastUpdated}
+        onRefresh={handleRefresh}
+        isRefreshing={isRefreshing}
       />
 
       {/* Row 1: KPI Metrics Band (4 Columns in unified card) */}

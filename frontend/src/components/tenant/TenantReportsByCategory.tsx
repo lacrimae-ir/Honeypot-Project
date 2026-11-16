@@ -1,0 +1,121 @@
+"use client";
+
+import React, { useState } from "react";
+import { TENANT_REPORTS_BY_CATEGORY } from "../../data/tenantReportsData";
+
+export const TenantReportsByCategory: React.FC = () => {
+  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+
+  // Donut geometry
+  const size = 180;
+  const strokeWidth = 24;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+
+  const totalReports = TENANT_REPORTS_BY_CATEGORY.reduce((sum, item) => sum + item.count, 0);
+
+  // Precompute strokeDasharray offsets purely without variable mutation
+  const slices = TENANT_REPORTS_BY_CATEGORY.map((item, idx) => {
+    const strokeDasharray = `${(item.percentage / 100) * circumference} ${circumference}`;
+    const strokeDashoffset = -TENANT_REPORTS_BY_CATEGORY.slice(0, idx).reduce(
+      (acc, prev) => acc + (prev.percentage / 100) * circumference,
+      0
+    );
+
+    return {
+      ...item,
+      strokeDasharray,
+      strokeDashoffset,
+    };
+  });
+
+  return (
+    <div className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm h-full">
+      <div>
+        {/* Header */}
+        <div className="pb-2">
+          <h2 className="text-base font-semibold text-white tracking-tight">Reports by Category</h2>
+          <p className="mt-0.5 text-xs text-zinc-400">Distribution across report classifications</p>
+        </div>
+
+        {/* Content: Donut + Legend */}
+        <div className="mt-4 flex flex-col sm:flex-row items-center gap-6 justify-between">
+          {/* SVG Donut */}
+          <div className="relative shrink-0 flex items-center justify-center">
+            <svg width={size} height={size} className="transform -rotate-90">
+              {slices.map((slice) => {
+                const isHovered = hoveredCategory === slice.id;
+                const isDimmed = hoveredCategory !== null && !isHovered;
+
+                return (
+                  <circle
+                    key={slice.id}
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={radius}
+                    fill="transparent"
+                    stroke={slice.color}
+                    strokeWidth={isHovered ? strokeWidth + 3 : strokeWidth}
+                    strokeDasharray={slice.strokeDasharray}
+                    strokeDashoffset={slice.strokeDashoffset}
+                    className="transition-all duration-200 cursor-pointer"
+                    opacity={isDimmed ? 0.35 : 1}
+                    onMouseEnter={() => setHoveredCategory(slice.id)}
+                    onMouseLeave={() => setHoveredCategory(null)}
+                  />
+                );
+              })}
+            </svg>
+
+            {/* Donut Center Metrics */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span className="text-2xl font-bold font-mono text-white tracking-tight leading-none">
+                {totalReports}
+              </span>
+              <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium mt-1">
+                Total Reports
+              </span>
+            </div>
+          </div>
+
+          {/* Breakdown Legend */}
+          <div className="w-full flex-1 space-y-1.5">
+            {TENANT_REPORTS_BY_CATEGORY.map((cat) => {
+              const isHovered = hoveredCategory === cat.id;
+              const isDimmed = hoveredCategory !== null && !isHovered;
+
+              return (
+                <div
+                  key={cat.id}
+                  onMouseEnter={() => setHoveredCategory(cat.id)}
+                  onMouseLeave={() => setHoveredCategory(null)}
+                  className={`flex items-center justify-between text-xs px-2 py-1 rounded-md transition-all cursor-pointer ${
+                    isHovered ? "bg-zinc-800/50 scale-[1.02]" : "hover:bg-zinc-800/20"
+                  } ${isDimmed ? "opacity-35" : "opacity-100"}`}
+                >
+                  <div className="flex items-center gap-2 truncate pr-2">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: cat.color }}
+                    />
+                    <span className="text-zinc-300 font-medium truncate">{cat.name}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 font-mono text-zinc-400 shrink-0">
+                    <span className="text-white font-semibold">{cat.count}</span>
+                    <span className="text-[11px] text-zinc-500">({cat.percentage}%)</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Meta */}
+      <div className="mt-4 pt-3 border-t border-zinc-800/70 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
+        <span>Classification Coverage</span>
+        <span className="text-zinc-400 font-medium">100% Normalized</span>
+      </div>
+    </div>
+  );
+};
