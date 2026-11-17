@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { TenantNavbar } from "./TenantNavbar";
 import { TenantReportsView } from "./TenantReportsView";
 import { TenantDataUsageView } from "./TenantDataUsageView";
@@ -22,31 +22,23 @@ interface TenantDashboardViewProps {
   onSwitchToAdmin?: () => void;
 }
 
+const subscribeToHash = (callback: () => void) => {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+};
+
+const getHashSnapshot = () => {
+  return window.location.hash.replace("#", "");
+};
+
+const getServerHashSnapshot = () => "";
+
 export const TenantDashboardView: React.FC<TenantDashboardViewProps> = ({ onLogout }) => {
   const [timeRange, setTimeRange] = useState("30d");
-  const [activeTab, setActiveTab] = useState(() => {
-    if (typeof window !== "undefined") {
-      const hash = window.location.hash.replace("#", "");
-      if (hash.startsWith("tenant-")) {
-        return hash.replace("tenant-", "");
-      }
-    }
-    return "overview";
-  });
-
-  React.useEffect(() => {
-    const handleHash = () => {
-      const hash = window.location.hash.replace("#", "");
-      if (hash.startsWith("tenant-")) {
-        setActiveTab(hash.replace("tenant-", ""));
-      }
-    };
-    window.addEventListener("hashchange", handleHash);
-    return () => window.removeEventListener("hashchange", handleHash);
-  }, []);
+  const hash = useSyncExternalStore(subscribeToHash, getHashSnapshot, getServerHashSnapshot);
+  const activeTab = hash.startsWith("tenant-") ? hash.replace("tenant-", "") : "overview";
 
   const handleTabChange = (tabId: string) => {
-    setActiveTab(tabId);
     if (typeof window !== "undefined") {
       window.location.hash = `tenant-${tabId}`;
     }

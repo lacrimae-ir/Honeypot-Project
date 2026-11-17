@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { Navbar } from "../components/Navbar";
 import { PageHeader } from "../components/PageHeader";
 import { KpiCards } from "../components/KpiCards";
@@ -20,47 +20,44 @@ import { TenantDashboardView } from "../components/tenant/TenantDashboardView";
 import { KPI_METRICS } from "../data/mockData";
 import { KpiMetric } from "../types/honeypot";
 
+const emptySubscribe = () => () => {};
+
+const subscribeToHash = (callback: () => void) => {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+};
+
+const getHashSnapshot = () => {
+  return window.location.hash.replace("#", "");
+};
+
+const getServerHashSnapshot = () => "";
+
 export default function HoneypotDashboardPage() {
-  const [currentUser, setCurrentUser] = useState<"admin" | "tenant" | null>(() => {
-    if (typeof window !== "undefined") {
-      const hash = window.location.hash.replace("#", "");
-      if (hash === "admin") return "admin";
-      if (hash === "tenant" || hash.startsWith("tenant-")) return "tenant";
-    }
-    return null;
-  });
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  const hash = useSyncExternalStore(subscribeToHash, getHashSnapshot, getServerHashSnapshot);
+
+  const currentUser: "admin" | "tenant" | null =
+    hash === "admin" ? "admin" : hash === "tenant" || hash.startsWith("tenant-") ? "tenant" : null;
+
   const [activeTab, setActiveTab] = useState("service-overview");
   const [timeRange, setTimeRange] = useState("24h");
   const [lastUpdated, setLastUpdated] = useState("Oct 30, 2024 · 05:12 UTC");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [metrics, setMetrics] = useState<KpiMetric[]>(KPI_METRICS);
 
-  useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace("#", "");
-      if (hash === "admin") {
-        setCurrentUser("admin");
-      } else if (hash === "tenant" || hash.startsWith("tenant-")) {
-        setCurrentUser("tenant");
-      } else if (hash === "login") {
-        setCurrentUser(null);
-      } else if (hash) {
-        setActiveTab(hash);
-      }
-    };
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
-  }, []);
-
   const handleLoginSuccess = (role: "admin" | "tenant") => {
-    setCurrentUser(role);
     if (typeof window !== "undefined") {
       window.location.hash = role;
     }
   };
 
   const handleLogout = () => {
-    setCurrentUser(null);
     if (typeof window !== "undefined") {
       window.location.hash = "";
       window.history.pushState(null, "", "/");
@@ -151,6 +148,10 @@ export default function HoneypotDashboardPage() {
       setMetrics(KPI_METRICS);
     }
   };
+
+  if (!isMounted) {
+    return <div className="min-h-screen bg-[#090d16]" />;
+  }
 
   if (!currentUser) {
     return (
