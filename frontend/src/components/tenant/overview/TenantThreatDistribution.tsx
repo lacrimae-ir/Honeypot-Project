@@ -28,12 +28,45 @@ const TOP_EXPLOITS = [
 export const TenantThreatDistribution: React.FC = () => {
   const [activeSev, setActiveSev] = useState<string | null>(null);
 
-  // SVG Donut calculation
-  const size = 150;
-  const strokeWidth = 18;
+  // SVG Donut calculation with precision trigonometric path arcs
+  const size = 160;
   const center = size / 2;
-  const radius = center - strokeWidth / 2;
-  const circumference = 2 * Math.PI * radius;
+  const radius = 68;
+  const innerRadius = 46;
+
+  const slices = SEVERITIES.map((item, idx) => {
+    const prevPercentageSum = SEVERITIES.slice(0, idx).reduce(
+      (sum, prev) => sum + prev.percentage,
+      0
+    );
+    const startAngle = -90 + (prevPercentageSum / 100) * 360;
+    const sliceAngle = (item.percentage / 100) * 360;
+    const endAngle = startAngle + sliceAngle;
+
+    const startRad = (startAngle * Math.PI) / 180;
+    const endRad = (endAngle * Math.PI) / 180;
+
+    const x1 = center + radius * Math.cos(startRad);
+    const y1 = center + radius * Math.sin(startRad);
+    const x2 = center + radius * Math.cos(endRad);
+    const y2 = center + radius * Math.sin(endRad);
+
+    const ix1 = center + innerRadius * Math.cos(endRad);
+    const iy1 = center + innerRadius * Math.sin(endRad);
+    const ix2 = center + innerRadius * Math.cos(startRad);
+    const iy2 = center + innerRadius * Math.sin(startRad);
+
+    const largeArc = sliceAngle > 180 ? 1 : 0;
+
+    const pathD = `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} L ${ix1} ${iy1} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${ix2} ${iy2} Z`;
+
+    return {
+      ...item,
+      pathD,
+    };
+  });
+
+  const activeItem = SEVERITIES.find((s) => s.id === activeSev) || SEVERITIES[0];
 
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
@@ -51,29 +84,26 @@ export const TenantThreatDistribution: React.FC = () => {
       {/* Donut and Legend Row */}
       <div className="my-3 flex flex-col sm:flex-row items-center justify-around gap-4">
         {/* SVG Donut */}
-        <div className="relative flex items-center justify-center">
-          <svg width={size} height={size} className="transform -rotate-90">
-            {SEVERITIES.map((sev, idx) => {
-              const strokeDasharray = `${(sev.percentage / 100) * circumference} ${circumference}`;
-              const previousPercentages = SEVERITIES.slice(0, idx).reduce(
-                (sum, s) => sum + s.percentage,
-                0
-              );
-              const strokeDashoffset = -((previousPercentages / 100) * circumference);
+        <div className="relative shrink-0 flex items-center justify-center">
+          <svg
+            viewBox={`0 0 ${size} ${size}`}
+            className="w-36 h-36 aspect-square select-none overflow-visible"
+          >
+            {slices.map((slice) => {
+              const isHovered = activeSev === slice.id;
+              const isDimmed = activeSev !== null && !isHovered;
 
               return (
-                <circle
-                  key={sev.id}
-                  cx={center}
-                  cy={center}
-                  r={radius}
-                  fill="transparent"
-                  stroke={sev.color}
-                  strokeWidth={activeSev === sev.id ? strokeWidth + 4 : strokeWidth}
-                  strokeDasharray={strokeDasharray}
-                  strokeDashoffset={strokeDashoffset}
-                  className="transition-all duration-200 cursor-pointer"
-                  onMouseEnter={() => setActiveSev(sev.id)}
+                <path
+                  key={slice.id}
+                  d={slice.pathD}
+                  fill={slice.color}
+                  stroke="#0e1320"
+                  strokeWidth="2.5"
+                  strokeLinejoin="round"
+                  opacity={isDimmed ? 0.35 : 1}
+                  className="transition-all duration-200 cursor-pointer hover:brightness-110"
+                  onMouseEnter={() => setActiveSev(slice.id)}
                   onMouseLeave={() => setActiveSev(null)}
                 />
               );
@@ -81,9 +111,16 @@ export const TenantThreatDistribution: React.FC = () => {
           </svg>
 
           {/* Center Text */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-xs font-mono text-zinc-400 uppercase">Critical</span>
-            <span className="text-lg font-bold font-mono text-rose-400">12%</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+            <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">
+              {activeItem.name}
+            </span>
+            <span
+              className="text-xl font-bold font-mono tracking-tight"
+              style={{ color: activeItem.color }}
+            >
+              {activeItem.percentage}%
+            </span>
           </div>
         </div>
 
@@ -94,8 +131,8 @@ export const TenantThreatDistribution: React.FC = () => {
               key={sev.id}
               onMouseEnter={() => setActiveSev(sev.id)}
               onMouseLeave={() => setActiveSev(null)}
-              className={`flex items-center justify-between gap-4 p-1 rounded-md transition-colors cursor-pointer ${
-                activeSev === sev.id ? "bg-zinc-800/60" : ""
+              className={`flex items-center justify-between gap-4 p-1.5 rounded-lg transition-colors cursor-pointer ${
+                activeSev === sev.id ? "bg-zinc-800/60" : "hover:bg-zinc-900/40"
               }`}
             >
               <div className="flex items-center gap-2">
