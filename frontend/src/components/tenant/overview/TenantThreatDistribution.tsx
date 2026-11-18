@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ShieldAlert, Bug } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 interface ThreatCategory {
   id: string;
@@ -11,13 +12,6 @@ interface ThreatCategory {
   color: string;
 }
 
-const SEVERITIES: ThreatCategory[] = [
-  { id: "critical", name: "Critical", count: "577K", percentage: 12, color: "#f43f5e" }, // Rose-500
-  { id: "high", name: "High", count: "1.83M", percentage: 38, color: "#f97316" }, // Orange-500
-  { id: "medium", name: "Medium", count: "1.68M", percentage: 35, color: "#eab308" }, // Amber-500
-  { id: "low", name: "Low", count: "721K", percentage: 15, color: "#38bdf8" }, // Sky-400
-];
-
 const TOP_EXPLOITS = [
   { cve: "CVE-2024-6387", name: "regreSSHion OpenSSH RCE", hits: "84.2K", tag: "SSH" },
   { cve: "Mirai v2 Botnet", name: "Default Credential Spray", hits: "91.2K", tag: "Telnet" },
@@ -26,6 +20,7 @@ const TOP_EXPLOITS = [
 ];
 
 export const TenantThreatDistribution: React.FC = () => {
+  const { snapshot } = useTelemetry();
   const [activeSev, setActiveSev] = useState<string | null>(null);
 
   // SVG Donut calculation with precision trigonometric path arcs
@@ -34,11 +29,60 @@ export const TenantThreatDistribution: React.FC = () => {
   const radius = 68;
   const innerRadius = 46;
 
-  const slices = SEVERITIES.map((item, idx) => {
-    const prevPercentageSum = SEVERITIES.slice(0, idx).reduce(
-      (sum, prev) => sum + prev.percentage,
-      0
-    );
+  const counts = snapshot?.severityCounts || {
+    critical: 577000,
+    high: 1830000,
+    medium: 1680000,
+    low: 721000,
+  };
+  const total = counts.critical + counts.high + counts.medium + counts.low;
+
+  const formatCount = (n: number) => {
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
+    return n.toString();
+  };
+
+  const critPct = Math.round((counts.critical / total) * 100);
+  const highPct = Math.round((counts.high / total) * 100);
+  const medPct = Math.round((counts.medium / total) * 100);
+  const lowPct = Math.max(0, 100 - (critPct + highPct + medPct));
+
+  const severities: ThreatCategory[] = [
+    {
+      id: "critical",
+      name: "Critical",
+      count: formatCount(counts.critical),
+      percentage: critPct,
+      color: "#f43f5e",
+    },
+    {
+      id: "high",
+      name: "High",
+      count: formatCount(counts.high),
+      percentage: highPct,
+      color: "#f97316",
+    },
+    {
+      id: "medium",
+      name: "Medium",
+      count: formatCount(counts.medium),
+      percentage: medPct,
+      color: "#eab308",
+    },
+    {
+      id: "low",
+      name: "Low",
+      count: formatCount(counts.low),
+      percentage: lowPct,
+      color: "#38bdf8",
+    },
+  ];
+
+  const slices = severities.map((item, idx) => {
+    const prevPercentageSum = severities
+      .slice(0, idx)
+      .reduce((sum, prev) => sum + prev.percentage, 0);
     const startAngle = -90 + (prevPercentageSum / 100) * 360;
     const sliceAngle = (item.percentage / 100) * 360;
     const endAngle = startAngle + sliceAngle;
@@ -66,7 +110,7 @@ export const TenantThreatDistribution: React.FC = () => {
     };
   });
 
-  const activeItem = SEVERITIES.find((s) => s.id === activeSev) || SEVERITIES[0];
+  const activeItem = severities.find((s) => s.id === activeSev) || severities[0];
 
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
@@ -78,7 +122,9 @@ export const TenantThreatDistribution: React.FC = () => {
             Threat Severity & Exploits
           </h3>
         </div>
-        <span className="text-[10px] font-mono text-zinc-400">4.81M Interceptions</span>
+        <span className="text-[10px] font-mono text-zinc-400">
+          {formatCount(total)} Interceptions
+        </span>
       </div>
 
       {/* Donut and Legend Row */}
@@ -126,7 +172,7 @@ export const TenantThreatDistribution: React.FC = () => {
 
         {/* Severity Legend */}
         <div className="space-y-2 text-xs w-full sm:w-auto">
-          {SEVERITIES.map((sev) => (
+          {severities.map((sev) => (
             <div
               key={sev.id}
               onMouseEnter={() => setActiveSev(sev.id)}

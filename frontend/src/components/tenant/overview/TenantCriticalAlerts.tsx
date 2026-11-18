@@ -1,20 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
-import { ShieldAlert, Check, Search } from "lucide-react";
+import { ShieldAlert, Check, Search, Zap, Radio } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 
-interface CriticalAlert {
+interface FallbackAlert {
   id: string;
   time: string;
-  severity: "CRITICAL" | "HIGH" | "WARNING";
+  severity: "CRITICAL" | "HIGH" | "WARNING" | "LOW";
   targetNode: string;
   sourceIp: string;
   country: string;
+  countryCode?: string;
   pattern: string;
   cveOrType: string;
+  isNew?: boolean;
 }
 
-const CRITICAL_ALERTS: CriticalAlert[] = [
+const FALLBACK_ALERTS: FallbackAlert[] = [
   {
     id: "ALT-9041",
     time: "05:12:44 UTC",
@@ -68,10 +71,14 @@ const CRITICAL_ALERTS: CriticalAlert[] = [
 ];
 
 export const TenantCriticalAlerts: React.FC = () => {
+  const { snapshot, lastAttack, latestAlertBadge, hitCount, triggerHit, isLoading } =
+    useTelemetry();
   const [searchTerm, setSearchTerm] = useState("");
   const [investigatedId, setInvestigatedId] = useState<string | null>(null);
 
-  const filtered = CRITICAL_ALERTS.filter(
+  const rawAlerts = snapshot?.recentAlerts?.length ? snapshot.recentAlerts : FALLBACK_ALERTS;
+
+  const filtered = rawAlerts.filter(
     (a) =>
       a.pattern.toLowerCase().includes(searchTerm.toLowerCase()) ||
       a.sourceIp.includes(searchTerm) ||
@@ -85,30 +92,56 @@ export const TenantCriticalAlerts: React.FC = () => {
 
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
-      {/* Header with Search Input */}
+      {/* Header with Search Input & Live Indicators */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-800/60">
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-rose-400" />
           <div>
-            <h3 className="text-sm font-semibold text-white tracking-tight">
-              Live Threat Interceptions & Alerts
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-white tracking-tight">
+                Live Threat Interceptions & Alerts
+              </h3>
+              {hitCount > 0 ? (
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                  <Radio className="h-2.5 w-2.5 animate-pulse text-sky-400" />
+                  {hitCount} hits recorded
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Live Ingest Active
+                </span>
+              )}
+            </div>
             <p className="text-[11px] text-zinc-400 mt-0.5">
-              High-priority events captured across active sensors
+              High-priority events captured across active sensor nodes
             </p>
           </div>
         </div>
 
-        {/* Search filter */}
-        <div className="relative">
-          <Search className="h-3.5 w-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Filter IP or pattern..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full sm:w-44 rounded-lg border border-zinc-700/80 bg-zinc-900/80 pl-8 pr-3 py-1 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-sky-500"
-          />
+        {/* Right Action: Search filter + Quick Test Hit Button */}
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="h-3.5 w-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Filter IP or pattern..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full sm:w-40 rounded-lg border border-zinc-700/80 bg-zinc-900/80 pl-8 pr-3 py-1 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-sky-500"
+            />
+          </div>
+
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={() => triggerHit()}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-mono font-medium transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
+            title="Inject 1 Simulated Attack Hit"
+          >
+            <Zap className="h-3 w-3 text-sky-400" />
+            <span className="hidden sm:inline">Hit</span>
+          </button>
         </div>
       </div>
 
@@ -126,12 +159,26 @@ export const TenantCriticalAlerts: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/50">
-            {filtered.map((alert) => {
+            {filtered.slice(0, 7).map((alert) => {
               const isDone = investigatedId === alert.id;
+              const isJustIngested = alert.id === lastAttack?.id || alert.id === latestAlertBadge;
+
               return (
-                <tr key={alert.id} className="hover:bg-zinc-900/40 transition-colors">
+                <tr
+                  key={alert.id}
+                  className={`transition-colors duration-500 ${
+                    isJustIngested
+                      ? "bg-sky-500/15 border-l-2 border-sky-400"
+                      : "hover:bg-zinc-900/40"
+                  }`}
+                >
                   <td className="py-2 px-2.5 font-mono text-zinc-400 text-[11px] whitespace-nowrap">
-                    {alert.time}
+                    <span className="flex items-center gap-1.5">
+                      {isJustIngested && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-sky-400 animate-ping" />
+                      )}
+                      {alert.time}
+                    </span>
                   </td>
                   <td className="py-2 px-2.5 whitespace-nowrap">
                     <span
@@ -151,9 +198,11 @@ export const TenantCriticalAlerts: React.FC = () => {
                   </td>
                   <td className="py-2 px-2.5 font-mono text-zinc-300 text-[11px] whitespace-nowrap">
                     {alert.sourceIp}{" "}
-                    <span className="text-[10px] text-zinc-500">({alert.country})</span>
+                    <span className="text-[10px] text-zinc-500">
+                      ({alert.country || alert.countryCode})
+                    </span>
                   </td>
-                  <td className="py-2 px-2.5 text-zinc-300 truncate max-w-[200px]">
+                  <td className="py-2 px-2.5 text-zinc-300 truncate max-w-[220px]">
                     <span className="font-medium text-white">{alert.cveOrType}</span>
                     <span className="text-zinc-500 text-[11px] ml-1.5 hidden md:inline">
                       {alert.pattern}
@@ -183,8 +232,8 @@ export const TenantCriticalAlerts: React.FC = () => {
 
       {/* Footer Info */}
       <div className="pt-2 border-t border-zinc-800/60 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
-        <span>Showing latest 5 high-severity telemetry alerts</span>
-        <span className="text-sky-400 hover:underline cursor-pointer">Open Telemetry Stream →</span>
+        <span>Showing latest intercepted telemetry alerts · Real-time pipeline</span>
+        <span className="text-sky-400 hover:underline cursor-pointer">Open Ingest Stream →</span>
       </div>
     </div>
   );

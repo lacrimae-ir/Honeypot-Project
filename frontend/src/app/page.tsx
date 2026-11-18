@@ -17,6 +17,8 @@ import { AttackMapView } from "../components/attack-map/AttackMapView";
 import { ServiceOverviewView } from "../components/service-overview/ServiceOverviewView";
 import { LoginView } from "../components/auth/LoginView";
 import { TenantDashboardView } from "../components/tenant/TenantDashboardView";
+import { TelemetryProvider } from "../context/TelemetryContext";
+import { LiveSimulatorWidget } from "../components/common/LiveSimulatorWidget";
 import { KPI_METRICS } from "../data/mockData";
 import { KpiMetric } from "../types/honeypot";
 
@@ -163,72 +165,78 @@ export default function HoneypotDashboardPage() {
 
   if (currentUser === "tenant") {
     return (
-      <TenantDashboardView
-        onLogout={handleLogout}
-        onSwitchToAdmin={() => handleLoginSuccess("admin")}
-      />
+      <TelemetryProvider>
+        <TenantDashboardView
+          onLogout={handleLogout}
+          onSwitchToAdmin={() => handleLoginSuccess("admin")}
+        />
+        <LiveSimulatorWidget />
+      </TelemetryProvider>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-zinc-100 selection:bg-sky-500/30 selection:text-sky-200">
-      {/* Top Global Navigation */}
-      <Navbar
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        currentUser={currentUser}
-        onLogout={handleLogout}
-      />
+    <TelemetryProvider>
+      <div className="min-h-screen bg-[#090d16] text-zinc-100 selection:bg-sky-500/30 selection:text-sky-200">
+        {/* Top Global Navigation */}
+        <Navbar
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          currentUser={currentUser}
+          onLogout={handleLogout}
+        />
 
-      {/* Main Container */}
-      <main className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {activeTab === "service-overview" ? (
-          <ServiceOverviewView />
-        ) : activeTab === "attack-map" ? (
-          <AttackMapView />
-        ) : activeTab === "about" ? (
-          <AboutView />
-        ) : activeTab === "threat-intel" ? (
-          <ThreatIntelligenceView />
-        ) : (
-          <>
-            {/* Page Header with Time Range & Last Updated */}
-            <PageHeader
-              timeRange={timeRange}
-              onTimeRangeChange={handleTimeRangeChange}
-              lastUpdated={lastUpdated}
-              onRefresh={handleRefresh}
-              isRefreshing={isRefreshing}
-            />
+        {/* Main Container */}
+        <main className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+          {activeTab === "service-overview" ? (
+            <ServiceOverviewView />
+          ) : activeTab === "attack-map" ? (
+            <AttackMapView />
+          ) : activeTab === "about" ? (
+            <AboutView />
+          ) : activeTab === "threat-intel" ? (
+            <ThreatIntelligenceView />
+          ) : (
+            <>
+              {/* Page Header with Time Range & Last Updated */}
+              <PageHeader
+                timeRange={timeRange}
+                onTimeRangeChange={handleTimeRangeChange}
+                lastUpdated={lastUpdated}
+                onRefresh={handleRefresh}
+                isRefreshing={isRefreshing}
+              />
 
-            {/* Row 1: KPI Metrics Band */}
-            <KpiCards metrics={metrics} />
+              {/* Row 1: KPI Metrics Band */}
+              <KpiCards metrics={metrics} />
 
-            {/* Row 2: Spatial Distribution (World Map) & Live Events Feed */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-7 flex flex-col h-full">
-                <GlobalAttackMap />
+              {/* Row 2: Spatial Distribution (World Map) & Live Events Feed */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-7 flex flex-col h-full">
+                  <GlobalAttackMap />
+                </div>
+                <div className="lg:col-span-5 flex flex-col h-full">
+                  <LatestAttackEvents />
+                </div>
               </div>
-              <div className="lg:col-span-5 flex flex-col h-full">
-                <LatestAttackEvents />
+
+              {/* Row 3: Middle Analytical Cards (Service Share, 7-day Trend, Top Ports) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                <AttacksByService />
+                <AttacksTrendChart />
+                <TopTargetedServices />
               </div>
-            </div>
 
-            {/* Row 3: Middle Analytical Cards (Service Share, 7-day Trend, Top Ports) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              <AttacksByService />
-              <AttacksTrendChart />
-              <TopTargetedServices />
-            </div>
+              {/* Row 4: Honeypot Services Data Table */}
+              <HoneypotServicesTable />
 
-            {/* Row 4: Honeypot Services Data Table */}
-            <HoneypotServicesTable />
-
-            {/* Footer Callout Strip & Platform Metadata */}
-            <FooterBanner />
-          </>
-        )}
-      </main>
-    </div>
+              {/* Footer Callout Strip & Platform Metadata */}
+              <FooterBanner />
+            </>
+          )}
+        </main>
+      </div>
+      <LiveSimulatorWidget />
+    </TelemetryProvider>
   );
 }

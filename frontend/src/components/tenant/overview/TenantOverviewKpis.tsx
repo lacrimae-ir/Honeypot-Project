@@ -2,65 +2,83 @@
 
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
-
-interface OverviewKpiItem {
-  id: string;
-  label: string;
-  value: string;
-  subtext: string;
-  badge: string;
-  badgeType: "positive" | "neutral" | "info";
-}
-
-const KPIS_DATA: OverviewKpiItem[] = [
-  {
-    id: "fleet_health",
-    label: "Fleet Health & Uptime",
-    value: "100%",
-    subtext: "12 / 12 nodes online · 18ms avg latency",
-    badge: "Operational",
-    badgeType: "positive",
-  },
-  {
-    id: "total_events",
-    label: "Total Threat Events",
-    value: "4.81M",
-    subtext: "Peak rate: 182 req/sec on Oct 24",
-    badge: "+36%",
-    badgeType: "positive",
-  },
-  {
-    id: "unique_ips",
-    label: "Unique Attacker IPs",
-    value: "68,421",
-    subtext: "Originating across 142 distinct countries",
-    badge: "+28%",
-    badgeType: "positive",
-  },
-  {
-    id: "storage_quota",
-    label: "Storage Quota Used",
-    value: "2.4 GB",
-    subtext: "24% of 10 GB quota · 7.6 GB remaining",
-    badge: "24% Used",
-    badgeType: "info",
-  },
-];
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const TenantOverviewKpis: React.FC = () => {
+  const { snapshot, hitCount } = useTelemetry();
+
+  const totalEventsStr = snapshot
+    ? snapshot.totalEvents >= 1_000_000
+      ? `${(snapshot.totalEvents / 1_000_000).toFixed(4)}M`
+      : snapshot.totalEvents.toLocaleString()
+    : "4.8129M";
+
+  const uniqueIpsStr = snapshot ? snapshot.uniqueIpsCount.toLocaleString() : "68,421";
+
+  const quotaUsedGb = snapshot ? 2.4 + hitCount * 0.002 : 2.4;
+  const quotaPercent = Math.min(100, Math.round((quotaUsedGb / 10) * 100));
+
+  const kpisData = [
+    {
+      id: "fleet_health",
+      label: "Fleet Health & Uptime",
+      value: "100%",
+      subtext: "12 / 12 nodes online · 18ms avg latency",
+      badge: "Operational",
+      badgeType: "positive" as const,
+      highlight: false,
+    },
+    {
+      id: "total_events",
+      label: "Total Threat Events",
+      value: totalEventsStr,
+      subtext:
+        hitCount > 0
+          ? `+${hitCount} live attacks intercepted this session`
+          : "Peak rate: 182 req/sec on Oct 24",
+      badge: hitCount > 0 ? `+${hitCount} Live` : "+36%",
+      badgeType: "positive" as const,
+      highlight: hitCount > 0,
+    },
+    {
+      id: "unique_ips",
+      label: "Unique Attacker IPs",
+      value: uniqueIpsStr,
+      subtext: "Originating across 142 distinct countries",
+      badge: "+28%",
+      badgeType: "positive" as const,
+      highlight: false,
+    },
+    {
+      id: "storage_quota",
+      label: "Storage Quota Used",
+      value: `${quotaUsedGb.toFixed(2)} GB`,
+      subtext: `${quotaPercent}% of 10 GB quota · ${(10 - quotaUsedGb).toFixed(2)} GB left`,
+      badge: `${quotaPercent}% Used`,
+      badgeType: "info" as const,
+      highlight: false,
+    },
+  ];
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {KPIS_DATA.map((kpi) => (
+      {kpisData.map((kpi) => (
         <div
           key={kpi.id}
-          className="rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm flex flex-col justify-between"
+          className={`rounded-xl border bg-[#0e1320] p-4.5 shadow-sm flex flex-col justify-between transition-all duration-300 ${
+            kpi.highlight ? "border-sky-500/70 shadow-lg shadow-sky-950/40" : "border-zinc-700/80"
+          }`}
         >
           <span className="text-xs font-medium text-zinc-400 block tracking-wide font-mono uppercase text-[11px]">
             {kpi.label}
           </span>
 
           <div className="mt-2 flex items-baseline gap-2.5">
-            <span className="font-mono text-2xl lg:text-3xl font-bold tracking-tight text-white">
+            <span
+              className={`font-mono text-2xl lg:text-3xl font-bold tracking-tight transition-colors duration-300 ${
+                kpi.highlight ? "text-sky-300" : "text-white"
+              }`}
+            >
               {kpi.value}
             </span>
             {kpi.badgeType === "positive" ? (
