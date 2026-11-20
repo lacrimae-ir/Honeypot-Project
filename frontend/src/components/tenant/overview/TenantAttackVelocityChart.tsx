@@ -212,19 +212,6 @@ export const TenantAttackVelocityChart: React.FC = () => {
 
             return (
               <g key={pt.date} onClick={() => setActiveIdx(idx)} className="cursor-pointer">
-                {/* Radar ping on live point when new attack arrives */}
-                {isLivePoint && hitCount > 0 && (
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r="12"
-                    fill="none"
-                    stroke="#38bdf8"
-                    strokeWidth="1.5"
-                    className="animate-ping"
-                  />
-                )}
-
                 <circle
                   cx={pt.x}
                   cy={pt.y}
