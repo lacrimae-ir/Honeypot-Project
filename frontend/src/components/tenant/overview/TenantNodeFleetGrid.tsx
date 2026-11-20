@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Server, ShieldCheck } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 interface FleetNode {
   id: string;
@@ -16,7 +17,7 @@ interface FleetNode {
   status: "Online" | "Degraded" | "Maintenance";
 }
 
-const FLEET_NODES: FleetNode[] = [
+const DEFAULT_FLEET_NODES: FleetNode[] = [
   {
     id: "node-1",
     name: "ssh-01",
@@ -92,7 +93,10 @@ const FLEET_NODES: FleetNode[] = [
 ];
 
 export const TenantNodeFleetGrid: React.FC = () => {
+  const { snapshot, lastAttack } = useTelemetry();
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
+
+  const nodeStats = snapshot?.nodeStats;
 
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
@@ -117,16 +121,30 @@ export const TenantNodeFleetGrid: React.FC = () => {
 
       {/* Grid of Nodes */}
       <div className="my-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {FLEET_NODES.map((node) => {
+        {DEFAULT_FLEET_NODES.map((node) => {
           const isSelected = selectedNode === node.id;
+          const liveNode = nodeStats ? nodeStats[node.name] : null;
+
+          const isJustHit = lastAttack && lastAttack.targetNode === node.name;
+
+          const eventsDisplay = liveNode
+            ? liveNode.eventsCount >= 1000000
+              ? `${(liveNode.eventsCount / 1000000).toFixed(2)}M`
+              : `${(liveNode.eventsCount / 1000).toFixed(0)}K`
+            : node.events;
+
+          const volumeDisplay = liveNode ? `${liveNode.volumeGb.toFixed(1)} GB` : node.volume;
+
           return (
             <div
               key={node.id}
               onClick={() => setSelectedNode(isSelected ? null : node.id)}
-              className={`p-3 rounded-xl border transition-all cursor-pointer ${
-                isSelected
-                  ? "border-sky-500/80 bg-zinc-900 shadow-[0_0_12px_rgba(56,189,248,0.15)]"
-                  : "border-zinc-800/70 bg-zinc-900/50 hover:border-zinc-700/80 hover:bg-zinc-900/80"
+              className={`p-3 rounded-xl border transition-all duration-300 cursor-pointer ${
+                isJustHit
+                  ? "border-sky-400 bg-sky-950/25 ring-1 ring-sky-400/40 shadow-lg shadow-sky-950/50"
+                  : isSelected
+                    ? "border-sky-500/80 bg-zinc-900 shadow-[0_0_12px_rgba(56,189,248,0.15)]"
+                    : "border-zinc-800/70 bg-zinc-900/50 hover:border-zinc-700/80 hover:bg-zinc-900/80"
               }`}
             >
               {/* Node Title & Status */}
@@ -136,7 +154,11 @@ export const TenantNodeFleetGrid: React.FC = () => {
                   <span className="text-[10px] text-zinc-400 ml-1.5 font-mono">({node.port})</span>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full bg-emerald-400 ${
+                      isJustHit ? "animate-ping" : ""
+                    }`}
+                  />
                   {node.status}
                 </span>
               </div>
@@ -159,11 +181,23 @@ export const TenantNodeFleetGrid: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-[9px] text-zinc-500">Volume</div>
-                  <div className="text-[11px] font-semibold text-zinc-200">{node.volume}</div>
+                  <div
+                    className={`text-[11px] font-semibold transition-colors duration-300 ${
+                      isJustHit ? "text-sky-300" : "text-zinc-200"
+                    }`}
+                  >
+                    {volumeDisplay}
+                  </div>
                 </div>
                 <div>
                   <div className="text-[9px] text-zinc-500">Events</div>
-                  <div className="text-[11px] font-semibold text-sky-400">{node.events}</div>
+                  <div
+                    className={`text-[11px] font-semibold transition-colors duration-300 ${
+                      isJustHit ? "text-emerald-300" : "text-sky-400"
+                    }`}
+                  >
+                    {eventsDisplay}
+                  </div>
                 </div>
               </div>
             </div>

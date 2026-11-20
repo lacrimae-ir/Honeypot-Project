@@ -12,15 +12,15 @@ interface ThreatCategory {
   color: string;
 }
 
-const TOP_EXPLOITS = [
-  { cve: "CVE-2024-6387", name: "regreSSHion OpenSSH RCE", hits: "84.2K", tag: "SSH" },
-  { cve: "Mirai v2 Botnet", name: "Default Credential Spray", hits: "91.2K", tag: "Telnet" },
-  { cve: "CVE-2023-46604", name: "ActiveMQ Deserialization", hits: "52.1K", tag: "HTTP" },
-  { cve: "CVE-2021-44228", name: "Log4j JNDI Exploit String", hits: "38.4K", tag: "HTTP" },
+const FALLBACK_EXPLOITS = [
+  { cve: "CVE-2024-6387", name: "regreSSHion OpenSSH RCE", hitsCount: 84200, tag: "SSH" },
+  { cve: "Mirai v2 Botnet", name: "Default Credential Spray", hitsCount: 91200, tag: "Telnet" },
+  { cve: "CVE-2023-46604", name: "ActiveMQ Deserialization", hitsCount: 52100, tag: "HTTP" },
+  { cve: "CVE-2021-44228", name: "Log4j JNDI Exploit String", hitsCount: 38400, tag: "HTTP" },
 ];
 
 export const TenantThreatDistribution: React.FC = () => {
-  const { snapshot } = useTelemetry();
+  const { snapshot, lastAttack, hitCount } = useTelemetry();
   const [activeSev, setActiveSev] = useState<string | null>(null);
 
   // SVG Donut calculation with precision trigonometric path arcs
@@ -29,13 +29,19 @@ export const TenantThreatDistribution: React.FC = () => {
   const radius = 68;
   const innerRadius = 46;
 
-  const counts = snapshot?.severityCounts || {
-    critical: 577000,
-    high: 1830000,
-    medium: 1680000,
-    low: 721000,
-  };
-  const total = counts.critical + counts.high + counts.medium + counts.low;
+  const liveCrit = snapshot?.sessionSeverityCounts?.critical || 0;
+  const liveHigh = snapshot?.sessionSeverityCounts?.high || 0;
+  const liveMed = snapshot?.sessionSeverityCounts?.medium || 0;
+  const liveLow = snapshot?.sessionSeverityCounts?.low || 0;
+
+  // Visual amplification so live hits immediately and smoothly shift donut slices
+  const weight = 35000;
+  const critVal = (snapshot?.severityCounts?.critical || 577000) + liveCrit * weight;
+  const highVal = (snapshot?.severityCounts?.high || 1830000) + liveHigh * weight;
+  const medVal = (snapshot?.severityCounts?.medium || 1680000) + liveMed * weight;
+  const lowVal = (snapshot?.severityCounts?.low || 721000) + liveLow * weight;
+
+  const total = critVal + highVal + medVal + lowVal;
 
   const formatCount = (n: number) => {
     if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
@@ -43,37 +49,37 @@ export const TenantThreatDistribution: React.FC = () => {
     return n.toString();
   };
 
-  const critPct = Math.round((counts.critical / total) * 100);
-  const highPct = Math.round((counts.high / total) * 100);
-  const medPct = Math.round((counts.medium / total) * 100);
+  const critPct = Math.round((critVal / total) * 100);
+  const highPct = Math.round((highVal / total) * 100);
+  const medPct = Math.round((medVal / total) * 100);
   const lowPct = Math.max(0, 100 - (critPct + highPct + medPct));
 
   const severities: ThreatCategory[] = [
     {
       id: "critical",
       name: "Critical",
-      count: formatCount(counts.critical),
+      count: formatCount(snapshot?.severityCounts?.critical || 577000),
       percentage: critPct,
       color: "#f43f5e",
     },
     {
       id: "high",
       name: "High",
-      count: formatCount(counts.high),
+      count: formatCount(snapshot?.severityCounts?.high || 1830000),
       percentage: highPct,
       color: "#f97316",
     },
     {
       id: "medium",
       name: "Medium",
-      count: formatCount(counts.medium),
+      count: formatCount(snapshot?.severityCounts?.medium || 1680000),
       percentage: medPct,
       color: "#eab308",
     },
     {
       id: "low",
       name: "Low",
-      count: formatCount(counts.low),
+      count: formatCount(snapshot?.severityCounts?.low || 721000),
       percentage: lowPct,
       color: "#38bdf8",
     },
@@ -110,7 +116,11 @@ export const TenantThreatDistribution: React.FC = () => {
     };
   });
 
-  const activeItem = severities.find((s) => s.id === activeSev) || severities[0];
+  const activeSevKey =
+    activeSev || (lastAttack ? lastAttack.severity.toLowerCase() : null) || "critical";
+  const activeItem = severities.find((s) => s.id === activeSevKey) || severities[0];
+
+  const exploits = snapshot?.exploitStats?.length ? snapshot.exploitStats : FALLBACK_EXPLOITS;
 
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
@@ -122,9 +132,16 @@ export const TenantThreatDistribution: React.FC = () => {
             Threat Severity & Exploits
           </h3>
         </div>
-        <span className="text-[10px] font-mono text-zinc-400">
-          {formatCount(total)} Interceptions
-        </span>
+        <div className="flex items-center gap-2 font-mono text-[10px]">
+          {hitCount > 0 && (
+            <span className="text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
+              Live Shifts Active
+            </span>
+          )}
+          <span className="text-zinc-400">
+            {formatCount(snapshot?.totalEvents || 4812940)} Interceptions
+          </span>
+        </div>
       </div>
 
       {/* Donut and Legend Row */}
@@ -136,19 +153,19 @@ export const TenantThreatDistribution: React.FC = () => {
             className="w-36 h-36 aspect-square select-none overflow-visible"
           >
             {slices.map((slice) => {
-              const isHovered = activeSev === slice.id;
-              const isDimmed = activeSev !== null && !isHovered;
+              const isHovered = activeItem.id === slice.id;
+              const isJustHit = lastAttack && lastAttack.severity.toLowerCase() === slice.id;
 
               return (
                 <path
                   key={slice.id}
                   d={slice.pathD}
                   fill={slice.color}
-                  stroke="#0e1320"
-                  strokeWidth="2.5"
+                  stroke={isJustHit ? "#38bdf8" : "#0e1320"}
+                  strokeWidth={isJustHit ? "3" : "2.5"}
                   strokeLinejoin="round"
-                  opacity={isDimmed ? 0.35 : 1}
-                  className="transition-all duration-200 cursor-pointer hover:brightness-110"
+                  opacity={isHovered ? 1 : 0.65}
+                  className="transition-all duration-500 cursor-pointer hover:brightness-110"
                   onMouseEnter={() => setActiveSev(slice.id)}
                   onMouseLeave={() => setActiveSev(null)}
                 />
@@ -162,7 +179,7 @@ export const TenantThreatDistribution: React.FC = () => {
               {activeItem.name}
             </span>
             <span
-              className="text-xl font-bold font-mono tracking-tight"
+              className="text-xl font-bold font-mono tracking-tight transition-colors duration-300"
               style={{ color: activeItem.color }}
             >
               {activeItem.percentage}%
@@ -172,25 +189,36 @@ export const TenantThreatDistribution: React.FC = () => {
 
         {/* Severity Legend */}
         <div className="space-y-2 text-xs w-full sm:w-auto">
-          {severities.map((sev) => (
-            <div
-              key={sev.id}
-              onMouseEnter={() => setActiveSev(sev.id)}
-              onMouseLeave={() => setActiveSev(null)}
-              className={`flex items-center justify-between gap-4 p-1.5 rounded-lg transition-colors cursor-pointer ${
-                activeSev === sev.id ? "bg-zinc-800/60" : "hover:bg-zinc-900/40"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: sev.color }} />
-                <span className="text-zinc-200 font-medium">{sev.name}</span>
+          {severities.map((sev) => {
+            const isHit = lastAttack && lastAttack.severity.toLowerCase() === sev.id;
+
+            return (
+              <div
+                key={sev.id}
+                onMouseEnter={() => setActiveSev(sev.id)}
+                onMouseLeave={() => setActiveSev(null)}
+                className={`flex items-center justify-between gap-4 p-1.5 rounded-lg transition-all duration-300 cursor-pointer ${
+                  isHit
+                    ? "bg-zinc-800 ring-1 ring-sky-500/30"
+                    : activeItem.id === sev.id
+                      ? "bg-zinc-800/60"
+                      : "hover:bg-zinc-900/40"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${isHit ? "animate-ping" : ""}`}
+                    style={{ backgroundColor: sev.color }}
+                  />
+                  <span className="text-zinc-200 font-medium">{sev.name}</span>
+                </div>
+                <div className="flex items-center gap-2 font-mono">
+                  <span className="text-zinc-400 text-[11px]">{sev.count}</span>
+                  <span className="font-semibold text-white w-8 text-right">{sev.percentage}%</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 font-mono">
-                <span className="text-zinc-400 text-[11px]">{sev.count}</span>
-                <span className="font-semibold text-white w-8 text-right">{sev.percentage}%</span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -200,31 +228,43 @@ export const TenantThreatDistribution: React.FC = () => {
           <span className="text-[11px] font-medium text-zinc-400 uppercase font-mono flex items-center gap-1.5">
             <Bug className="h-3 w-3 text-sky-400" /> Top Targeted Exploits
           </span>
-          <span className="text-[10px] font-mono text-zinc-500">Hits (30d)</span>
+          <span className="text-[10px] font-mono text-zinc-500">Hits (Live Track)</span>
         </div>
 
         <div className="space-y-1.5">
-          {TOP_EXPLOITS.map((exp) => (
-            <div
-              key={exp.cve}
-              className="flex items-center justify-between p-1.5 rounded-lg bg-zinc-900/60 border border-zinc-800/60 text-xs"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-sky-400 shrink-0 font-semibold">
-                  {exp.tag}
-                </span>
-                <span className="text-zinc-200 font-mono text-[11px] font-medium truncate">
-                  {exp.cve}
-                </span>
-                <span className="text-zinc-400 text-[10px] hidden md:inline truncate">
-                  · {exp.name}
+          {exploits.map((exp) => {
+            const isTargeted =
+              lastAttack &&
+              (lastAttack.service === exp.tag ||
+                lastAttack.cveOrType.includes(exp.cve) ||
+                exp.cve.includes(lastAttack.cveOrType));
+
+            return (
+              <div
+                key={exp.cve}
+                className={`flex items-center justify-between p-1.5 rounded-lg border text-xs transition-all duration-300 ${
+                  isTargeted
+                    ? "bg-sky-500/15 border-sky-400 shadow-sm shadow-sky-950"
+                    : "bg-zinc-900/60 border-zinc-800/60"
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-sky-400 shrink-0 font-semibold">
+                    {exp.tag}
+                  </span>
+                  <span className="text-zinc-200 font-mono text-[11px] font-medium truncate">
+                    {exp.cve}
+                  </span>
+                  <span className="text-zinc-400 text-[10px] hidden md:inline truncate">
+                    · {exp.name}
+                  </span>
+                </div>
+                <span className="font-mono text-zinc-200 text-xs font-semibold shrink-0 ml-2">
+                  {(exp.hitsCount / 1000).toFixed(1)}K
                 </span>
               </div>
-              <span className="font-mono text-zinc-300 text-xs font-semibold shrink-0 ml-2">
-                {exp.hits}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

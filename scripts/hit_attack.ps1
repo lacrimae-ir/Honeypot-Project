@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Global Honeypot Network - Quick Attack Hit Script for PowerShell
 .DESCRIPTION
