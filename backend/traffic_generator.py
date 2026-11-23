@@ -156,8 +156,11 @@ def main():
         sys.exit(0)
 
     if args.burst:
-        print(f"\n[INFO] Triggering batch burst of {args.burst} attacks...")
-        res = send_burst(args.burst)
+        burst_url = args.url.rstrip("/")
+        if not burst_url.endswith("/simulate"):
+            burst_url = f"{burst_url}/simulate"
+        print(f"\n[INFO] Triggering batch burst of {args.burst} attacks to {burst_url}...")
+        res = send_burst(args.burst, endpoint=burst_url)
         if res:
             total = res.get("snapshot", {}).get("totalEvents", 0)
             hits = res.get("snapshot", {}).get("hitCount", 0)

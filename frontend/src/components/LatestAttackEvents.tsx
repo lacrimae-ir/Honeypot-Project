@@ -1,13 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { ArrowUpRight, Play, Pause, Terminal } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 import { INITIAL_ATTACK_EVENTS } from "../data/mockData";
 import { AttackEvent } from "../types/honeypot";
 
 export const LatestAttackEvents: React.FC = () => {
-  const [events] = useState<AttackEvent[]>(INITIAL_ATTACK_EVENTS);
-  const [isStreaming, setIsStreaming] = useState(true);
+  const { snapshot, lastAttack, isStreaming, toggleStream } = useTelemetry();
+
+  // If live attacks exist from telemetryStore, convert to AttackEvent format
+  const displayEvents: AttackEvent[] = snapshot?.recentAlerts?.length
+    ? snapshot.recentAlerts.slice(0, 6).map((atk) => ({
+        id: atk.id,
+        attackType: atk.cveOrType || atk.pattern,
+        sourceIp: atk.sourceIp,
+        targetService: atk.service,
+        port: atk.targetNode,
+        country: atk.country,
+        time: atk.time,
+        volume: 1,
+      }))
+    : INITIAL_ATTACK_EVENTS;
 
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
@@ -20,7 +34,7 @@ export const LatestAttackEvents: React.FC = () => {
                 Latest Attack Events
               </h2>
               <button
-                onClick={() => setIsStreaming(!isStreaming)}
+                onClick={toggleStream}
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium border transition-colors cursor-pointer ${
                   isStreaming
                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
@@ -39,7 +53,9 @@ export const LatestAttackEvents: React.FC = () => {
                 )}
               </button>
             </div>
-            <p className="mt-0.5 text-xs text-zinc-400">Oct 30, 2024 · All times UTC</p>
+            <p className="mt-0.5 text-xs text-zinc-400">
+              Real-time Honeypot Telemetry · All times UTC
+            </p>
           </div>
 
           <a
@@ -53,11 +69,15 @@ export const LatestAttackEvents: React.FC = () => {
 
         {/* Attack Events List (6 items with divider lines) */}
         <div className="divide-y divide-zinc-800/70 border-t border-zinc-800/70">
-          {events.map((event) => {
+          {displayEvents.map((event) => {
+            const isJustHit = lastAttack && lastAttack.id === event.id;
+
             return (
               <div
                 key={event.id}
-                className="group flex items-center justify-between py-3 transition-colors hover:bg-zinc-800/20"
+                className={`group flex items-center justify-between py-3 transition-colors duration-300 ${
+                  isJustHit ? "bg-sky-500/15" : "hover:bg-zinc-800/20"
+                }`}
               >
                 {/* Left: Attack Type & IP Target */}
                 <div className="min-w-0 pr-3">
@@ -65,6 +85,11 @@ export const LatestAttackEvents: React.FC = () => {
                     <span className="text-xs font-semibold text-zinc-200 group-hover:text-white transition-colors truncate">
                       {event.attackType}
                     </span>
+                    {isJustHit && (
+                      <span className="text-[9px] font-mono font-bold px-1 rounded bg-sky-500/30 text-sky-300 border border-sky-400/40">
+                        NEW
+                      </span>
+                    )}
                   </div>
 
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-zinc-400">
@@ -99,7 +124,6 @@ export const LatestAttackEvents: React.FC = () => {
           <Terminal className="h-3 w-3 text-zinc-500" />
           Auto-triaged by CTI Classifier
         </span>
-        <span className="font-mono text-zinc-400">100% Ingress Trapped</span>
       </div>
     </div>
   );
