@@ -17,6 +17,7 @@ import { AttackMapView } from "../components/attack-map/AttackMapView";
 import { ServiceOverviewView } from "../components/service-overview/ServiceOverviewView";
 import { LoginView } from "../components/auth/LoginView";
 import { TenantDashboardView } from "../components/tenant/TenantDashboardView";
+import { TenantReportsView } from "../components/tenant/TenantReportsView";
 import { TelemetryProvider } from "../context/TelemetryContext";
 import { LiveSimulatorWidget } from "../components/common/LiveSimulatorWidget";
 import { KPI_METRICS } from "../data/mockData";
@@ -35,6 +36,34 @@ const getHashSnapshot = () => {
 
 const getServerHashSnapshot = () => "";
 
+const ADMIN_TABS = [
+  "overview",
+  "attack-map",
+  "service-overview",
+  "threat-intel",
+  "reports",
+  "about",
+];
+
+const getCurrentUserFromHash = (hashStr: string): "admin" | "tenant" | null => {
+  if (hashStr === "login" || hashStr === "logout") return null;
+
+  if (hashStr === "admin" || hashStr.startsWith("admin-") || ADMIN_TABS.includes(hashStr)) {
+    return "admin";
+  }
+
+  if (hashStr === "tenant" || hashStr.startsWith("tenant-")) {
+    return "tenant";
+  }
+
+  if (typeof window !== "undefined") {
+    const saved = sessionStorage.getItem("ghn_auth_role");
+    if (saved === "admin" || saved === "tenant") return saved;
+  }
+
+  return null;
+};
+
 export default function HoneypotDashboardPage() {
   const isMounted = useSyncExternalStore(
     emptySubscribe,
@@ -44,10 +73,13 @@ export default function HoneypotDashboardPage() {
 
   const hash = useSyncExternalStore(subscribeToHash, getHashSnapshot, getServerHashSnapshot);
 
-  const currentUser: "admin" | "tenant" | null =
-    hash === "admin" ? "admin" : hash === "tenant" || hash.startsWith("tenant-") ? "tenant" : null;
+  const currentUser = getCurrentUserFromHash(hash);
 
-  const [activeTab, setActiveTab] = useState("service-overview");
+  const [activeTabState, setActiveTabState] = useState<string>("service-overview");
+  const activeTab = ADMIN_TABS.includes(hash.replace(/^admin-/, ""))
+    ? hash.replace(/^admin-/, "")
+    : activeTabState;
+
   const [timeRange, setTimeRange] = useState("24h");
   const [lastUpdated, setLastUpdated] = useState("Oct 30, 2024 · 05:12 UTC");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -55,19 +87,21 @@ export default function HoneypotDashboardPage() {
 
   const handleLoginSuccess = (role: "admin" | "tenant") => {
     if (typeof window !== "undefined") {
-      window.location.hash = role;
+      sessionStorage.setItem("ghn_auth_role", role);
+      window.location.hash = role === "tenant" ? "tenant-overview" : "service-overview";
     }
   };
 
   const handleLogout = () => {
     if (typeof window !== "undefined") {
-      window.location.hash = "";
-      window.history.pushState(null, "", "/");
+      sessionStorage.removeItem("ghn_auth_role");
+      window.location.hash = "login";
+      window.history.pushState(null, "", "/#login");
     }
   };
 
   const handleTabChange = (tab: string) => {
-    setActiveTab(tab);
+    setActiveTabState(tab);
     if (typeof window !== "undefined") {
       window.location.hash = tab;
     }
@@ -196,6 +230,8 @@ export default function HoneypotDashboardPage() {
             <AboutView />
           ) : activeTab === "threat-intel" ? (
             <ThreatIntelligenceView />
+          ) : activeTab === "reports" ? (
+            <TenantReportsView />
           ) : (
             <>
               {/* Page Header with Time Range & Last Updated */}
