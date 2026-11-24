@@ -1,12 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { ATTACK_TIMELINE_SERIES } from "../../data/threatIntelData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const AttackTimelineChart: React.FC = () => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const { snapshot } = useTelemetry();
 
-  const series = ATTACK_TIMELINE_SERIES;
+  const series = snapshot?.threatIntel?.attackTimeline || [
+    { date: "Oct 24", label: "Oct 24", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 25", label: "Oct 25", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 26", label: "Oct 26", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 27", label: "Oct 27", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 28", label: "Oct 28", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 29", label: "Oct 29", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 30", label: "Oct 30", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+  ];
+
   const categories = [
     { key: "bruteForce", label: "Brute Force", color: "#38bdf8", fill: "url(#gradBF)" },
     { key: "malware", label: "Malware", color: "#2dd4bf", fill: "url(#gradMal)" },
@@ -24,7 +34,11 @@ export const AttackTimelineChart: React.FC = () => {
 
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
-  const maxY = 22000;
+  const highestVal = Math.max(
+    ...series.map((pt) => pt.bruteForce + pt.malware + pt.c2 + pt.ddos + pt.other),
+    0
+  );
+  const maxY = Math.max(10, Math.ceil(highestVal * 1.3));
 
   // Calculate cumulative values for stacking (from bottom to top)
   const stackedData = series.map((pt, i) => {
@@ -58,16 +72,33 @@ export const AttackTimelineChart: React.FC = () => {
     return `M ${topPoints.join(" L ")} L ${bottomPoints.join(" L ")} Z`;
   };
 
-  const yTicks = [0, 5000, 10000, 15000, 20000];
+  const yTicks = [
+    0,
+    Math.round(maxY * 0.25),
+    Math.round(maxY * 0.5),
+    Math.round(maxY * 0.75),
+    maxY,
+  ];
 
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
       {/* Header */}
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2">
-          <div>
-            <h2 className="text-base font-semibold text-white tracking-tight">Attack Timeline</h2>
-            <p className="mt-0.5 text-xs text-zinc-400">Key threat trends over the last 7 days</p>
+          <div className="flex items-center gap-2.5">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-semibold text-white tracking-tight">
+                  Attack Timeline
+                </h2>
+                {highestVal > 0 && (
+                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                    {highestVal} peak
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-zinc-400">Key threat trends over the last 7 days</p>
+            </div>
           </div>
 
           {/* Legend Items */}
@@ -132,7 +163,7 @@ export const AttackTimelineChart: React.FC = () => {
                     fontSize="10"
                     fontFamily="monospace"
                   >
-                    {val === 0 ? "0" : `${val / 1000}k`}
+                    {val === 0 ? "0" : val >= 1000 ? `${(val / 1000).toFixed(0)}k` : String(val)}
                   </text>
                 </g>
               );

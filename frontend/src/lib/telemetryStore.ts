@@ -93,6 +93,65 @@ export interface TelemetrySnapshot {
   nodeStats: Record<string, NodeStat>;
   countryStats: CountryOriginStat[];
   exploitStats: ExploitStat[];
+  threatIntel: ThreatIntelSnapshot;
+}
+
+export interface ThreatIntelSnapshot {
+  activeActorsCount: number;
+  maliciousIpsCount: number;
+  malwareFamiliesCount: number;
+  ttpsObservedCount: number;
+  actors: Array<{
+    name: string;
+    activity: string;
+    count: number;
+    percentage: number;
+  }>;
+  ttps: Array<{
+    code: string;
+    name: string;
+    count: number;
+    percentage: number;
+  }>;
+  malwareFamilies: Array<{
+    rank: number;
+    name: string;
+    count: number;
+    percentage: number;
+    color: string;
+  }>;
+  attackTimeline: Array<{
+    date: string;
+    label: string;
+    bruteForce: number;
+    malware: number;
+    c2: number;
+    ddos: number;
+    other: number;
+  }>;
+  countryAttacks: Record<string, number>;
+  topThreatCountries: Array<{
+    code: string;
+    name: string;
+    attacks: number;
+    percentage: number;
+  }>;
+  recentIntelAlerts: Array<{
+    id: string;
+    severity: "HIGH" | "MEDIUM" | "INFO";
+    title: string;
+    description: string;
+    timestamp: string;
+  }>;
+  iocs: Array<{
+    id: string;
+    type: "ip" | "domain" | "hash" | "url";
+    value: string;
+    country?: string;
+    countryCode?: string;
+    lastSeen: string;
+    attempts: number;
+  }>;
 }
 
 const DEFAULT_VELOCITY_TREND: VelocityTrendPoint[] = [
@@ -200,6 +259,63 @@ const DEFAULT_EXPLOIT_STATS: ExploitStat[] = [
   { cve: "CVE-2021-44228", name: "Log4j JNDI Exploit String", hitsCount: 0, tag: "HTTP" },
 ];
 
+const DEFAULT_THREAT_INTEL: ThreatIntelSnapshot = {
+  activeActorsCount: 0,
+  maliciousIpsCount: 0,
+  malwareFamiliesCount: 0,
+  ttpsObservedCount: 0,
+  actors: [
+    { name: "APT28 (Fancy Bear)", activity: "Espionage / Intrusion", count: 0, percentage: 0 },
+    { name: "Lazarus Group", activity: "Financial Theft", count: 0, percentage: 0 },
+    { name: "Muddy Water", activity: "Data Theft", count: 0, percentage: 0 },
+    { name: "LockBit", activity: "Ransomware", count: 0, percentage: 0 },
+    { name: "FIN7", activity: "Financial Fraud", count: 0, percentage: 0 },
+  ],
+  ttps: [
+    { code: "T1110", name: "Brute Force", count: 0, percentage: 0 },
+    { code: "T1059", name: "Command Shell", count: 0, percentage: 0 },
+    { code: "T1204", name: "Malicious Execution", count: 0, percentage: 0 },
+    { code: "T1041", name: "Data Exfiltration", count: 0, percentage: 0 },
+    { code: "T1071", name: "C2 Communication", count: 0, percentage: 0 },
+  ],
+  malwareFamilies: [
+    { rank: 1, name: "Mirai", count: 0, percentage: 0, color: "#38bdf8" },
+    { rank: 2, name: "LockBit", count: 0, percentage: 0, color: "#22d3ee" },
+    { rank: 3, name: "Emotet", count: 0, percentage: 0, color: "#818cf8" },
+    { rank: 4, name: "TrickBot", count: 0, percentage: 0, color: "#a855f7" },
+    { rank: 5, name: "RedLine", count: 0, percentage: 0, color: "#f43f5e" },
+  ],
+  attackTimeline: [
+    { date: "Oct 24", label: "Oct 24", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 25", label: "Oct 25", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 26", label: "Oct 26", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 27", label: "Oct 27", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 28", label: "Oct 28", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 29", label: "Oct 29", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+    { date: "Oct 30", label: "Oct 30", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
+  ],
+  countryAttacks: {
+    US: 0,
+    CN: 0,
+    DE: 0,
+    IN: 0,
+    RU: 0,
+    BR: 0,
+    ID: 0,
+    NL: 0,
+    SG: 0,
+  },
+  topThreatCountries: [
+    { code: "US", name: "United States", attacks: 0, percentage: 0 },
+    { code: "CN", name: "China", attacks: 0, percentage: 0 },
+    { code: "DE", name: "Germany", attacks: 0, percentage: 0 },
+    { code: "IN", name: "India", attacks: 0, percentage: 0 },
+    { code: "RU", name: "Russia", attacks: 0, percentage: 0 },
+  ],
+  recentIntelAlerts: [],
+  iocs: [],
+};
+
 const SAMPLE_ATTACK_PRESETS = [
   {
     service: "SSH",
@@ -207,6 +323,12 @@ const SAMPLE_ATTACK_PRESETS = [
     pattern: "CVE-2024-6387 regreSSHion memory corruption probe",
     cveOrType: "CVE-2024-6387",
     severity: "CRITICAL" as const,
+    actor: "APT28 (Fancy Bear)",
+    ttpCode: "T1110",
+    malware: "Emotet",
+    category: "bruteForce" as const,
+    c2Domain: "update-service-cdn.org",
+    hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   },
   {
     service: "HTTP/HTTPS",
@@ -214,6 +336,12 @@ const SAMPLE_ATTACK_PRESETS = [
     pattern: "Log4Shell JNDI injection string ${jndi:ldap://...}",
     cveOrType: "CVE-2021-44228",
     severity: "CRITICAL" as const,
+    actor: "Lazarus Group",
+    ttpCode: "T1059",
+    malware: "TrickBot",
+    category: "c2" as const,
+    c2Domain: "c2-relay01.darktelecom.ru",
+    hash: "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
   },
   {
     service: "RDP",
@@ -221,6 +349,12 @@ const SAMPLE_ATTACK_PRESETS = [
     pattern: "CredSSP brute force credential spraying",
     cveOrType: "Brute Force",
     severity: "HIGH" as const,
+    actor: "FIN7",
+    ttpCode: "T1110",
+    malware: "RedLine",
+    category: "bruteForce" as const,
+    c2Domain: "secure-login-verify.net",
+    hash: "d41d8cd98f00b204e9800998ecf8427e00000000000000000000000000000000",
   },
   {
     service: "Telnet",
@@ -228,6 +362,12 @@ const SAMPLE_ATTACK_PRESETS = [
     pattern: "Mirai Botnet default login attempt (admin:admin)",
     cveOrType: "Mirai v2 Botnet",
     severity: "HIGH" as const,
+    actor: "Lazarus Group",
+    ttpCode: "T1204",
+    malware: "Mirai",
+    category: "malware" as const,
+    c2Domain: "api-session-token.cc",
+    hash: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   },
   {
     service: "MySQL",
@@ -235,6 +375,12 @@ const SAMPLE_ATTACK_PRESETS = [
     pattern: "SQL injection union select authentication bypass",
     cveOrType: "SQL Injection",
     severity: "WARNING" as const,
+    actor: "Muddy Water",
+    ttpCode: "T1041",
+    malware: "RedLine",
+    category: "other" as const,
+    c2Domain: "auth-cloud-gateway.xyz",
+    hash: "7c222fb2927d828af22f592134e8932480637c0d",
   },
   {
     service: "FTP",
@@ -242,6 +388,12 @@ const SAMPLE_ATTACK_PRESETS = [
     pattern: "SITE EXEC command execution buffer test",
     cveOrType: "CVE-2023-3824",
     severity: "WARNING" as const,
+    actor: "LockBit",
+    ttpCode: "T1071",
+    malware: "LockBit",
+    category: "ddos" as const,
+    c2Domain: "payload-delivery-edge.net",
+    hash: "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c",
   },
 ];
 
@@ -249,11 +401,12 @@ const SAMPLE_COUNTRIES = [
   { name: "China", code: "CN", ipRange: "114.119." },
   { name: "Russia", code: "RU", ipRange: "185.220." },
   { name: "United States", code: "US", ipRange: "198.51." },
+  { name: "Germany", code: "DE", ipRange: "194.36." },
+  { name: "India", code: "IN", ipRange: "103.21." },
   { name: "Netherlands", code: "NL", ipRange: "45.146." },
   { name: "Brazil", code: "BR", ipRange: "177.129." },
-  { name: "Germany", code: "DE", ipRange: "194.36." },
-  { name: "Singapore", code: "SG", ipRange: "103.116." },
   { name: "Indonesia", code: "ID", ipRange: "103.247." },
+  { name: "Singapore", code: "SG", ipRange: "103.116." },
 ];
 
 class TelemetryStore {
@@ -346,6 +499,7 @@ class TelemetryStore {
   private nodeStats: Record<string, NodeStat> = JSON.parse(JSON.stringify(DEFAULT_NODE_STATS));
   private countryStats: CountryOriginStat[] = JSON.parse(JSON.stringify(DEFAULT_COUNTRY_STATS));
   private exploitStats: ExploitStat[] = JSON.parse(JSON.stringify(DEFAULT_EXPLOIT_STATS));
+  private threatIntel: ThreatIntelSnapshot = JSON.parse(JSON.stringify(DEFAULT_THREAT_INTEL));
 
   public getSnapshot(): TelemetrySnapshot {
     return {
@@ -371,6 +525,7 @@ class TelemetryStore {
       nodeStats: JSON.parse(JSON.stringify(this.nodeStats)),
       countryStats: JSON.parse(JSON.stringify(this.countryStats)),
       exploitStats: JSON.parse(JSON.stringify(this.exploitStats)),
+      threatIntel: JSON.parse(JSON.stringify(this.threatIntel)),
     };
   }
 
@@ -554,6 +709,156 @@ class TelemetryStore {
       this.recentAlerts.pop();
     }
 
+    // 11. Update Threat Intelligence Data
+    // A. Actor
+    const actorItem = this.threatIntel.actors.find((a) => a.name === randomPreset.actor);
+    if (actorItem) {
+      actorItem.count += 1;
+    }
+    const totalActorHits = this.threatIntel.actors.reduce((sum, a) => sum + a.count, 0);
+    if (totalActorHits > 0) {
+      this.threatIntel.actors.forEach((a) => {
+        a.percentage = Math.round((a.count / totalActorHits) * 100);
+      });
+    }
+
+    // B. TTPs
+    const ttpItem = this.threatIntel.ttps.find((t) => t.code === randomPreset.ttpCode);
+    if (ttpItem) {
+      ttpItem.count += 1;
+    }
+    const totalTtpHits = this.threatIntel.ttps.reduce((sum, t) => sum + t.count, 0);
+    if (totalTtpHits > 0) {
+      this.threatIntel.ttps.forEach((t) => {
+        t.percentage = Math.round((t.count / totalTtpHits) * 100);
+      });
+    }
+
+    // C. Malware Families
+    const malItem = this.threatIntel.malwareFamilies.find((m) => m.name === randomPreset.malware);
+    if (malItem) {
+      malItem.count += 1;
+    }
+    const totalMalHits = this.threatIntel.malwareFamilies.reduce((sum, m) => sum + m.count, 0);
+    if (totalMalHits > 0) {
+      this.threatIntel.malwareFamilies.forEach((m) => {
+        m.percentage = Math.round((m.count / totalMalHits) * 100);
+      });
+    }
+
+    // D. Attack Timeline (Oct 30 / today)
+    const todayTimeline =
+      this.threatIntel.attackTimeline[this.threatIntel.attackTimeline.length - 1];
+    if (todayTimeline) {
+      todayTimeline[randomPreset.category] += 1;
+    }
+
+    // E. Country attacks & Top 5 Threat Countries
+    const countryCodeUpper = attack.countryCode.toUpperCase();
+    this.threatIntel.countryAttacks[countryCodeUpper] =
+      (this.threatIntel.countryAttacks[countryCodeUpper] || 0) + 1;
+    const countryNames: Record<string, string> = {
+      US: "United States",
+      CN: "China",
+      DE: "Germany",
+      IN: "India",
+      RU: "Russia",
+      BR: "Brazil",
+      ID: "Indonesia",
+      NL: "Netherlands",
+      SG: "Singapore",
+    };
+    const totalCountryAttacks = Object.values(this.threatIntel.countryAttacks).reduce(
+      (sum, v) => sum + v,
+      0
+    );
+    const sortedCountries = Object.entries(this.threatIntel.countryAttacks)
+      .map(([code, count]) => ({
+        code,
+        name: countryNames[code] || code,
+        attacks: count,
+        percentage: totalCountryAttacks > 0 ? Math.round((count / totalCountryAttacks) * 100) : 0,
+      }))
+      .sort((a, b) => b.attacks - a.attacks);
+    this.threatIntel.topThreatCountries = sortedCountries.slice(0, 5);
+
+    // F. Recent Intel Alert
+    const intelSeverity: "HIGH" | "MEDIUM" | "INFO" =
+      attack.severity === "CRITICAL" ? "HIGH" : attack.severity === "HIGH" ? "HIGH" : "MEDIUM";
+    this.threatIntel.recentIntelAlerts.unshift({
+      id: `intel-${this.hitCount}`,
+      severity: intelSeverity,
+      title: `${attack.service}: ${attack.pattern.slice(0, 36)}...`,
+      description: `Active payload observed from ${attack.sourceIp} (${attack.country}) directed at node ${attack.targetNode}.`,
+      timestamp: "Just now",
+    });
+    if (this.threatIntel.recentIntelAlerts.length > 8) {
+      this.threatIntel.recentIntelAlerts.pop();
+    }
+
+    // G. IOCs
+    const existingIpIoc = this.threatIntel.iocs.find(
+      (ioc) => ioc.type === "ip" && ioc.value === attack.sourceIp
+    );
+    if (existingIpIoc) {
+      existingIpIoc.attempts += 1;
+      existingIpIoc.lastSeen = timeStr;
+    } else {
+      this.threatIntel.iocs.unshift({
+        id: `ioc-ip-${this.hitCount}`,
+        type: "ip",
+        value: attack.sourceIp,
+        country: attack.country,
+        countryCode: attack.countryCode,
+        lastSeen: timeStr,
+        attempts: 1,
+      });
+    }
+
+    if (
+      randomPreset.c2Domain &&
+      !this.threatIntel.iocs.some(
+        (ioc) => ioc.type === "domain" && ioc.value === randomPreset.c2Domain
+      )
+    ) {
+      this.threatIntel.iocs.unshift({
+        id: `ioc-dom-${this.hitCount}`,
+        type: "domain",
+        value: randomPreset.c2Domain,
+        country: attack.country,
+        countryCode: attack.countryCode,
+        lastSeen: timeStr,
+        attempts: 1,
+      });
+    }
+
+    if (
+      randomPreset.hash &&
+      !this.threatIntel.iocs.some((ioc) => ioc.type === "hash" && ioc.value === randomPreset.hash)
+    ) {
+      this.threatIntel.iocs.unshift({
+        id: `ioc-hash-${this.hitCount}`,
+        type: "hash",
+        value: randomPreset.hash,
+        country: "Worldwide",
+        countryCode: "WW",
+        lastSeen: timeStr,
+        attempts: 1,
+      });
+    }
+
+    if (this.threatIntel.iocs.length > 30) {
+      this.threatIntel.iocs.pop();
+    }
+
+    // H. Dynamic Counts
+    this.threatIntel.activeActorsCount = this.threatIntel.actors.filter((a) => a.count > 0).length;
+    this.threatIntel.maliciousIpsCount = this.baseUniqueCount + this.uniqueIps.size;
+    this.threatIntel.malwareFamiliesCount = this.threatIntel.malwareFamilies.filter(
+      (m) => m.count > 0
+    ).length;
+    this.threatIntel.ttpsObservedCount = this.threatIntel.ttps.filter((t) => t.count > 0).length;
+
     return attack;
   }
 
@@ -646,6 +951,7 @@ class TelemetryStore {
     this.nodeStats = JSON.parse(JSON.stringify(DEFAULT_NODE_STATS));
     this.countryStats = JSON.parse(JSON.stringify(DEFAULT_COUNTRY_STATS));
     this.exploitStats = JSON.parse(JSON.stringify(DEFAULT_EXPLOIT_STATS));
+    this.threatIntel = JSON.parse(JSON.stringify(DEFAULT_THREAT_INTEL));
   }
 }
 

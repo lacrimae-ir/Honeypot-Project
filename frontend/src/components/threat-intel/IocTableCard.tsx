@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import { Download, Copy, Check, ArrowRight } from "lucide-react";
-import { TOP_IOCS } from "../../data/threatIntelData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const IocTableCard: React.FC = () => {
   const [activeIocTab, setActiveIocTab] = useState<"ip" | "domain" | "hash" | "url">("ip");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { snapshot } = useTelemetry();
 
   const tabs = [
     { id: "ip", label: "IP Addresses" },
@@ -15,7 +16,8 @@ export const IocTableCard: React.FC = () => {
     { id: "url", label: "URLs" },
   ] as const;
 
-  const filteredIocs = TOP_IOCS.filter((item) => item.type === activeIocTab);
+  const allIocs = snapshot?.threatIntel?.iocs || [];
+  const filteredIocs = allIocs.filter((item) => item.type === activeIocTab);
 
   const handleCopy = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -120,51 +122,67 @@ export const IocTableCard: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/60 font-mono text-xs">
-            {filteredIocs.map((ioc) => {
-              const isCopied = copiedId === ioc.id;
+            {filteredIocs.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="py-8 text-center text-zinc-500 font-sans">
+                  <div className="flex flex-col items-center justify-center gap-1.5">
+                    <span className="inline-block w-2 h-2 rounded-full bg-cyan-500/40 animate-ping mb-1" />
+                    <p className="text-xs font-medium text-zinc-400">
+                      No {getTabTypeName()} recorded
+                    </p>
+                    <p className="text-[11px] text-zinc-500">
+                      IOCs are harvested dynamically from incoming simulator attacks
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              filteredIocs.map((ioc) => {
+                const isCopied = copiedId === ioc.id;
 
-              return (
-                <tr key={ioc.id} className="group hover:bg-zinc-800/30 transition-colors">
-                  {/* Indicator with Copy Icon */}
-                  <td className="py-3 pr-4 font-semibold text-zinc-200">
-                    <div className="flex items-center gap-2 max-w-md">
-                      <span className="truncate group-hover:text-sky-300 transition-colors">
-                        {ioc.value}
-                      </span>
-                      <button
-                        onClick={() => handleCopy(ioc.id, ioc.value)}
-                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-zinc-700/60 rounded text-zinc-400 hover:text-white transition-all cursor-pointer"
-                        title="Copy indicator"
-                      >
-                        {isCopied ? (
-                          <Check className="h-3 w-3 text-emerald-400" />
-                        ) : (
-                          <Copy className="h-3 w-3" />
-                        )}
-                      </button>
-                    </div>
-                  </td>
+                return (
+                  <tr key={ioc.id} className="group hover:bg-zinc-800/30 transition-colors">
+                    {/* Indicator with Copy Icon */}
+                    <td className="py-3 pr-4 font-semibold text-zinc-200">
+                      <div className="flex items-center gap-2 max-w-md">
+                        <span className="truncate group-hover:text-sky-300 transition-colors">
+                          {ioc.value}
+                        </span>
+                        <button
+                          onClick={() => handleCopy(ioc.id, ioc.value)}
+                          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-zinc-700/60 rounded text-zinc-400 hover:text-white transition-all cursor-pointer"
+                          title="Copy indicator"
+                        >
+                          {isCopied ? (
+                            <Check className="h-3 w-3 text-emerald-400" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                        </button>
+                      </div>
+                    </td>
 
-                  {/* Country */}
-                  <td className="py-3 pr-4 text-zinc-300 font-sans">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center justify-center h-4 w-5 rounded bg-zinc-800 border border-zinc-700/80 text-[9px] font-mono font-bold text-zinc-300">
-                        {ioc.countryCode || "WW"}
-                      </span>
-                      <span className="text-xs">{ioc.country || "Worldwide"}</span>
-                    </div>
-                  </td>
+                    {/* Country */}
+                    <td className="py-3 pr-4 text-zinc-300 font-sans">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center justify-center h-4 w-5 rounded bg-zinc-800 border border-zinc-700/80 text-[9px] font-mono font-bold text-zinc-300">
+                          {ioc.countryCode || "WW"}
+                        </span>
+                        <span className="text-xs">{ioc.country || "Worldwide"}</span>
+                      </div>
+                    </td>
 
-                  {/* Last Seen */}
-                  <td className="py-3 pr-4 text-zinc-400 text-xs">{ioc.lastSeen}</td>
+                    {/* Last Seen */}
+                    <td className="py-3 pr-4 text-zinc-400 text-xs">{ioc.lastSeen}</td>
 
-                  {/* Attempts */}
-                  <td className="py-3 text-right font-bold text-white text-xs">
-                    {ioc.attempts.toLocaleString()}
-                  </td>
-                </tr>
-              );
-            })}
+                    {/* Attempts */}
+                    <td className="py-3 text-right font-bold text-white text-xs">
+                      {ioc.attempts.toLocaleString()}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>

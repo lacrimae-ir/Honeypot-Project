@@ -41,6 +41,7 @@ const ADMIN_TABS = [
   "attack-map",
   "service-overview",
   "threat-intel",
+  "threat-intelligence",
   "reports",
   "about",
 ];
@@ -228,7 +229,7 @@ export default function HoneypotDashboardPage() {
             <AttackMapView />
           ) : activeTab === "about" ? (
             <AboutView />
-          ) : activeTab === "threat-intel" ? (
+          ) : activeTab === "threat-intel" || activeTab === "threat-intelligence" ? (
             <ThreatIntelligenceView />
           ) : activeTab === "reports" ? (
             <TenantReportsView />

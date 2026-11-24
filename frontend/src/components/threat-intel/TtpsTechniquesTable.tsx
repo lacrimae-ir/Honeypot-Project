@@ -1,9 +1,18 @@
 "use client";
 
 import React from "react";
-import { TTPS_TECHNIQUES } from "../../data/threatIntelData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const TtpsTechniquesTable: React.FC = () => {
+  const { snapshot } = useTelemetry();
+  const ttps = snapshot?.threatIntel?.ttps || [
+    { code: "T1110", name: "Brute Force", count: 0, percentage: 0 },
+    { code: "T1059", name: "Command Shell", count: 0, percentage: 0 },
+    { code: "T1204", name: "Malicious Execution", count: 0, percentage: 0 },
+    { code: "T1041", name: "Data Exfiltration", count: 0, percentage: 0 },
+    { code: "T1071", name: "C2 Communication", count: 0, percentage: 0 },
+  ];
+
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
       {/* Header */}
@@ -24,7 +33,7 @@ export const TtpsTechniquesTable: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/60">
-              {TTPS_TECHNIQUES.map((item) => (
+              {ttps.map((item) => (
                 <tr key={item.code} className="group hover:bg-zinc-800/30 transition-colors">
                   <td className="py-2.5 pr-2">
                     <div className="flex items-center gap-1.5 flex-wrap">

@@ -2,38 +2,99 @@
 
 import React, { useState } from "react";
 import { TrendingUp, ShieldAlert, Cloud, Key, Download, Check } from "lucide-react";
-import { INTEL_HIGHLIGHTS } from "../../data/threatIntelData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const IntelligenceHighlights: React.FC = () => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadDone, setDownloadDone] = useState(false);
+  const { snapshot, hitCount } = useTelemetry();
+
+  const topCountry = snapshot?.threatIntel?.topThreatCountries?.[0];
+  const topMalware = snapshot?.threatIntel?.malwareFamilies?.[0];
+  const c2Ttp = snapshot?.threatIntel?.ttps?.find((t) => t.code === "T1071");
+  const bfTtp = snapshot?.threatIntel?.ttps?.find((t) => t.code === "T1110");
+
+  const highlights = [
+    {
+      id: "hl-1",
+      type: "trend",
+      title:
+        hitCount > 0 && topCountry && topCountry.attacks > 0
+          ? `Elevated origin activity from ${topCountry.name}`
+          : "Global origin surveillance active",
+      subtitle:
+        hitCount > 0 && topCountry && topCountry.attacks > 0
+          ? `${topCountry.attacks} attacks intercepted (${topCountry.percentage}%)`
+          : "0 anomalous origin bursts detected",
+    },
+    {
+      id: "hl-2",
+      type: "ransomware",
+      title:
+        hitCount > 0 && topMalware && topMalware.count > 0
+          ? `Active signature: ${topMalware.name} payload`
+          : "Honeypot payload containment intact",
+      subtitle:
+        hitCount > 0 && topMalware && topMalware.count > 0
+          ? `${topMalware.count} intercepted across sensors (${topMalware.percentage}%)`
+          : "Zero active malware outbreaks",
+    },
+    {
+      id: "hl-3",
+      type: "c2",
+      title:
+        hitCount > 0 && c2Ttp && c2Ttp.count > 0
+          ? `C2 communication attempts detected`
+          : "Egress telemetry monitoring active",
+      subtitle:
+        hitCount > 0 && c2Ttp && c2Ttp.count > 0
+          ? `${c2Ttp.count} beacons logged via T1071`
+          : "No outbound C2 infrastructure detected",
+    },
+    {
+      id: "hl-4",
+      type: "bruteforce",
+      title:
+        hitCount > 0 && bfTtp && bfTtp.count > 0
+          ? `Credential spray burst intercepted`
+          : "Credential attack surface baseline",
+      subtitle:
+        hitCount > 0 && bfTtp && bfTtp.count > 0
+          ? `${bfTtp.count} brute force probes logged via T1110`
+          : "0 credential stuffing probes",
+    },
+  ];
 
   const handleDownload = () => {
     setIsDownloading(true);
     setTimeout(() => {
-      // Create a markdown report file and trigger download
+      const activeActors = snapshot?.threatIntel?.activeActorsCount ?? 0;
+      const maliciousIps = snapshot?.uniqueIpsCount ?? 0;
+      const malwareFamilies = snapshot?.threatIntel?.malwareFamiliesCount ?? 0;
+      const ttpsObserved = snapshot?.threatIntel?.ttpsObservedCount ?? 0;
+
+      // Create dynamic markdown report file
       const reportContent = `# Global Honeypot Network - Threat Intelligence Report
 Generated: ${new Date().toUTCString()}
 Classification: TLP:CLEAR / PUBLIC
+Session Attacks Ingested: ${hitCount}
 
 ## 1. Executive Summary
-- Active Threat Actors: 247 (▲ 8%)
-- Malicious IPs Trapped: 18,732 (▲ 12%)
-- Malware Families Observed: 86 (▼ 18%)
-- ATT&CK TTPs Documented: 142 (▲ 21%)
+- Active Threat Actors: ${activeActors}
+- Malicious IPs Trapped: ${maliciousIps}
+- Malware Families Observed: ${malwareFamilies}
+- ATT&CK TTPs Documented: ${ttpsObserved}
 
 ## 2. Key Highlights
-1. Increased activity from Eastern Europe (▲ 45% vs previous 7 days)
-2. New LockBit variant targeting Linux systems
-3. Emerging C2 infrastructure leveraging Cloudflare
-4. SSH Brute-force attacks on the increase
+1. ${highlights[0].title} (${highlights[0].subtitle})
+2. ${highlights[1].title} (${highlights[1].subtitle})
+3. ${highlights[2].title} (${highlights[2].subtitle})
+4. ${highlights[3].title} (${highlights[3].subtitle})
 
-## 3. Top Observed MITRE Techniques
-- T1110 (Brute Force): 8,241 attempts (25%)
-- T1059 (Command Shell): 7,541 attempts (24%)
-- T1204 (Malicious Execution): 4,471 attempts (15%)
-- T1041 (Data Exfiltration): 3,444 attempts (10%)
-- T1071 (C2 Communication): 2,488 attempts (9%)
+## 3. Observed MITRE Techniques
+${(snapshot?.threatIntel?.ttps || [])
+  .map((t) => `- ${t.code} (${t.name}): ${t.count} attempts (${t.percentage}%)`)
+  .join("\n")}
 `;
       const blob = new Blob([reportContent], { type: "text/markdown" });
       const url = URL.createObjectURL(blob);
@@ -96,7 +157,7 @@ Classification: TLP:CLEAR / PUBLIC
 
         {/* Highlights List */}
         <div className="mt-2 space-y-3">
-          {INTEL_HIGHLIGHTS.map((item) => (
+          {highlights.map((item) => (
             <div
               key={item.id}
               className="flex items-start gap-3 p-2 rounded-lg hover:bg-zinc-800/30 transition-colors"

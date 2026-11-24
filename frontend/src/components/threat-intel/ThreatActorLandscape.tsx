@@ -2,21 +2,42 @@
 
 import React, { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { TOP_THREAT_COUNTRIES } from "../../data/threatIntelData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const ThreatActorLandscape: React.FC = () => {
   const [hoveredCountry, setHoveredCountry] = useState<string | null>(null);
+  const { snapshot } = useTelemetry();
+
+  const countryAttacks = snapshot?.threatIntel?.countryAttacks || {};
+  const topCountries = snapshot?.threatIntel?.topThreatCountries || [
+    { code: "US", name: "United States", attacks: 0, percentage: 0 },
+    { code: "CN", name: "China", attacks: 0, percentage: 0 },
+    { code: "DE", name: "Germany", attacks: 0, percentage: 0 },
+    { code: "IN", name: "India", attacks: 0, percentage: 0 },
+    { code: "RU", name: "Russia", attacks: 0, percentage: 0 },
+  ];
 
   // Map nodes corresponding to top threat actors & activity
-  const mapHotspots = [
-    { code: "US", name: "United States", attacks: "43,280", cx: 220, cy: 160, r: 18 },
-    { code: "CN", name: "China", attacks: "33,790", cx: 720, cy: 175, r: 16 },
-    { code: "DE", name: "Germany", attacks: "28,140", cx: 485, cy: 125, r: 14 },
-    { code: "IN", name: "India", attacks: "24,723", cx: 665, cy: 220, r: 13 },
-    { code: "RU", name: "Russia", attacks: "18,904", cx: 640, cy: 105, r: 12 },
-    { code: "BR", name: "Brazil", attacks: "8,400", cx: 330, cy: 330, r: 8 },
-    { code: "ID", name: "Indonesia", attacks: "12,100", cx: 775, cy: 285, r: 9 },
+  const hotspotDefs = [
+    { code: "US", name: "United States", cx: 220, cy: 160 },
+    { code: "CN", name: "China", cx: 720, cy: 175 },
+    { code: "DE", name: "Germany", cx: 485, cy: 125 },
+    { code: "IN", name: "India", cx: 665, cy: 220 },
+    { code: "RU", name: "Russia", cx: 640, cy: 105 },
+    { code: "BR", name: "Brazil", cx: 330, cy: 330 },
+    { code: "ID", name: "Indonesia", cx: 775, cy: 285 },
   ];
+
+  const mapHotspots = hotspotDefs.map((def) => {
+    const attacks = countryAttacks[def.code] || 0;
+    const r = attacks === 0 ? 0 : Math.min(22, 6 + Math.sqrt(attacks) * 3.5);
+    return {
+      ...def,
+      attacks: attacks.toLocaleString(),
+      rawAttacks: attacks,
+      r,
+    };
+  });
 
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
@@ -157,7 +178,7 @@ export const ThreatActorLandscape: React.FC = () => {
           </div>
 
           <div className="divide-y divide-zinc-800/60 flex-1 flex flex-col justify-around py-1">
-            {TOP_THREAT_COUNTRIES.map((item) => {
+            {topCountries.map((item) => {
               const isHovered = hoveredCountry === item.code;
               return (
                 <div

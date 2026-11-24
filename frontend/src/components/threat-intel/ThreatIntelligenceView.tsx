@@ -11,13 +11,14 @@ import { ThreatActorsTable } from "./ThreatActorsTable";
 import { TtpsTechniquesTable } from "./TtpsTechniquesTable";
 import { MalwareFamiliesCard } from "./MalwareFamiliesCard";
 import { IocTableCard } from "./IocTableCard";
-import { THREAT_INTEL_KPIS } from "../../data/threatIntelData";
+import { ThreatIntelKpi } from "../../types/threatIntelligence";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const ThreatIntelligenceView: React.FC = () => {
   const [timeRange, setTimeRange] = useState("24h");
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [metrics, setMetrics] = useState(THREAT_INTEL_KPIS);
-  const [lastUpdated, setLastUpdated] = useState("Oct 30, 2024 · 05:12 UTC");
+  const [lastUpdated, setLastUpdated] = useState("Live Ready");
+  const { snapshot, hitCount } = useTelemetry();
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -43,49 +44,52 @@ export const ThreatIntelligenceView: React.FC = () => {
 
   const handleTimeRangeChange = (range: string) => {
     setTimeRange(range);
-    if (range === "24h") {
-      setMetrics([
-        {
-          id: "threat_actors",
-          label: "Active Threat Actors",
-          value: "108",
-          changePercent: 4,
-          changeDirection: "up",
-          comparisonText: "vs. previous 24h",
-          isNegativeSentiment: true,
-        },
-        {
-          id: "malicious_ips",
-          label: "Malicious IPs",
-          value: "4,912",
-          changePercent: 7,
-          changeDirection: "up",
-          comparisonText: "vs. previous 24h",
-          isNegativeSentiment: true,
-        },
-        {
-          id: "malware_families",
-          label: "Malware Families",
-          value: "32",
-          changePercent: 11,
-          changeDirection: "down",
-          comparisonText: "vs. previous 24h",
-          isNegativeSentiment: false,
-        },
-        {
-          id: "ttps_observed",
-          label: "TTPs Observed",
-          value: "64",
-          changePercent: 9,
-          changeDirection: "up",
-          comparisonText: "vs. previous 24h",
-          isNegativeSentiment: true,
-        },
-      ]);
-    } else {
-      setMetrics(THREAT_INTEL_KPIS);
-    }
   };
+
+  const intel = snapshot?.threatIntel;
+  const activeActors = intel?.activeActorsCount ?? 0;
+  const maliciousIps = snapshot?.uniqueIpsCount ?? 0;
+  const malwareFamilies = intel?.malwareFamiliesCount ?? 0;
+  const ttpsObserved = intel?.ttpsObservedCount ?? 0;
+
+  const metrics: ThreatIntelKpi[] = [
+    {
+      id: "threat_actors",
+      label: "Active Threat Actors",
+      value: String(activeActors),
+      changePercent: hitCount > 0 ? 8 : 0,
+      changeDirection: "up",
+      comparisonText: hitCount > 0 ? `+${activeActors} live clusters` : "vs. previous 24h",
+      isNegativeSentiment: true,
+    },
+    {
+      id: "malicious_ips",
+      label: "Malicious IPs",
+      value: maliciousIps.toLocaleString(),
+      changePercent: hitCount > 0 ? 12 : 0,
+      changeDirection: "up",
+      comparisonText: hitCount > 0 ? `+${maliciousIps} unique attackers` : "vs. previous 24h",
+      isNegativeSentiment: true,
+    },
+    {
+      id: "malware_families",
+      label: "Malware Families",
+      value: String(malwareFamilies),
+      changePercent: hitCount > 0 ? 18 : 0,
+      changeDirection: hitCount > 0 ? "up" : "down",
+      comparisonText: hitCount > 0 ? `+${malwareFamilies} payloads active` : "vs. previous 24h",
+      isNegativeSentiment: false,
+    },
+    {
+      id: "ttps_observed",
+      label: "TTPs Observed",
+      value: String(ttpsObserved),
+      changePercent: hitCount > 0 ? 21 : 0,
+      changeDirection: "up",
+      comparisonText: hitCount > 0 ? `+${ttpsObserved} techniques logged` : "vs. previous 24h",
+      isNegativeSentiment: true,
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -93,7 +97,7 @@ export const ThreatIntelligenceView: React.FC = () => {
       <ThreatIntelHeader
         timeRange={timeRange}
         onTimeRangeChange={handleTimeRangeChange}
-        lastUpdated={lastUpdated}
+        lastUpdated={snapshot?.lastHitTime ? `${snapshot.lastHitTime}` : lastUpdated}
         onRefresh={handleRefresh}
         isRefreshing={isRefreshing}
       />
