@@ -2,27 +2,38 @@
 
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const AboutGlobalNetwork: React.FC = () => {
+  const { snapshot, hitCount } = useTelemetry();
+
+  const activeContinents = snapshot
+    ? Object.values(snapshot.continentHits).filter((c) => c > 0).length
+    : 0;
+  const activeCountries = snapshot?.countriesCount ?? 0;
+  const activeServices = snapshot
+    ? Object.values(snapshot.serviceHits).filter((c) => c > 0).length
+    : 0;
+
   const stats = [
-    { value: "6", label: "Continents" },
-    { value: "142", label: "Countries" },
-    { value: "8", label: "Services" },
-    { value: "1,200+", label: "Honeypots" },
+    { value: String(activeContinents), label: "Continents" },
+    { value: String(activeCountries), label: "Countries" },
+    { value: String(activeServices), label: "Services" },
+    { value: hitCount > 0 ? `${hitCount}` : "0", label: "Live Hits" },
   ];
 
   // Honeypot node coordinates on schematic map
   const honeypotNodes = [
-    { cx: 160, cy: 90, r: 4 }, // NA West
-    { cx: 205, cy: 110, r: 4 }, // NA East
-    { cx: 290, cy: 200, r: 4 }, // SA South
-    { cx: 480, cy: 80, r: 4 }, // Europe
-    { cx: 505, cy: 105, r: 4 }, // Europe Central
-    { cx: 495, cy: 170, r: 4 }, // Africa West
-    { cx: 660, cy: 115, r: 4 }, // Asia Central
-    { cx: 720, cy: 135, r: 4 }, // Asia East
-    { cx: 780, cy: 165, r: 4 }, // SE Asia
-    { cx: 820, cy: 220, r: 4 }, // Australia
+    { cx: 160, cy: 90, r: 4, region: "na" }, // NA West
+    { cx: 205, cy: 110, r: 4, region: "na" }, // NA East
+    { cx: 290, cy: 200, r: 4, region: "sa" }, // SA South
+    { cx: 480, cy: 80, r: 4, region: "eu" }, // Europe
+    { cx: 505, cy: 105, r: 4, region: "eu" }, // Europe Central
+    { cx: 495, cy: 170, r: 4, region: "af" }, // Africa West
+    { cx: 660, cy: 115, r: 4, region: "as" }, // Asia Central
+    { cx: 720, cy: 135, r: 4, region: "as" }, // Asia East
+    { cx: 780, cy: 165, r: 4, region: "as" }, // SE Asia
+    { cx: 820, cy: 220, r: 4, region: "oc" }, // Australia
   ];
 
   return (
@@ -96,31 +107,40 @@ export const AboutGlobalNetwork: React.FC = () => {
             </g>
 
             {/* Honeypot Location Nodes */}
-            {honeypotNodes.map((node, i) => (
-              <g key={i}>
-                {/* Glow ring */}
-                <circle cx={node.cx} cy={node.cy} r={12} fill="url(#sensorGlow)" opacity="0.75" />
-                {/* Outer ring */}
-                <circle
-                  cx={node.cx}
-                  cy={node.cy}
-                  r={6.5}
-                  fill="none"
-                  stroke="#38bdf8"
-                  strokeWidth="1.2"
-                  strokeOpacity="0.7"
-                />
-                {/* Solid core dot */}
-                <circle
-                  cx={node.cx}
-                  cy={node.cy}
-                  r={2.8}
-                  fill="#ffffff"
-                  stroke="#0284c7"
-                  strokeWidth="1"
-                />
-              </g>
-            ))}
+            {honeypotNodes.map((node, i) => {
+              const hasHits = (snapshot?.continentHits[node.region] ?? 0) > 0;
+              return (
+                <g key={i}>
+                  {/* Glow ring */}
+                  <circle
+                    cx={node.cx}
+                    cy={node.cy}
+                    r={hasHits ? 13 : 8}
+                    fill="url(#sensorGlow)"
+                    opacity={hasHits ? 0.85 : 0.15}
+                  />
+                  {/* Outer ring */}
+                  <circle
+                    cx={node.cx}
+                    cy={node.cy}
+                    r={hasHits ? 6.5 : 4.5}
+                    fill="none"
+                    stroke={hasHits ? "#38bdf8" : "#334155"}
+                    strokeWidth="1.2"
+                    strokeOpacity={hasHits ? 0.8 : 0.3}
+                  />
+                  {/* Solid core dot */}
+                  <circle
+                    cx={node.cx}
+                    cy={node.cy}
+                    r={hasHits ? 2.8 : 2}
+                    fill={hasHits ? "#ffffff" : "#64748b"}
+                    stroke="#0284c7"
+                    strokeWidth="1"
+                  />
+                </g>
+              );
+            })}
           </svg>
 
           {/* Map Footer Legend */}

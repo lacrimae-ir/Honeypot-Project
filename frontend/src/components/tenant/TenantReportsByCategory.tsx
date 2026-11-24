@@ -1,10 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import { TENANT_REPORTS_BY_CATEGORY } from "../../data/tenantReportsData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const TenantReportsByCategory: React.FC = () => {
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+  const { snapshot } = useTelemetry();
+
+  const categories = snapshot?.reports?.categories || [
+    { id: "threat_intel", name: "Threat Intelligence", count: 0, percentage: 0, color: "#3b82f6" },
+    { id: "attack_trend", name: "Attack Trend", count: 0, percentage: 0, color: "#f59e0b" },
+    { id: "service_analysis", name: "Service Analysis", count: 0, percentage: 0, color: "#06b6d4" },
+    { id: "malware_analysis", name: "Malware Analysis", count: 0, percentage: 0, color: "#a855f7" },
+    { id: "vulnerability", name: "Vulnerability", count: 0, percentage: 0, color: "#10b981" },
+    { id: "other", name: "Other", count: 0, percentage: 0, color: "#64748b" },
+  ];
 
   // Donut geometry
   const size = 180;
@@ -12,15 +22,14 @@ export const TenantReportsByCategory: React.FC = () => {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
-  const totalReports = TENANT_REPORTS_BY_CATEGORY.reduce((sum, item) => sum + item.count, 0);
+  const totalReports = categories.reduce((sum, item) => sum + item.count, 0);
 
   // Precompute strokeDasharray offsets purely without variable mutation
-  const slices = TENANT_REPORTS_BY_CATEGORY.map((item, idx) => {
+  const slices = categories.map((item, idx) => {
     const strokeDasharray = `${(item.percentage / 100) * circumference} ${circumference}`;
-    const strokeDashoffset = -TENANT_REPORTS_BY_CATEGORY.slice(0, idx).reduce(
-      (acc, prev) => acc + (prev.percentage / 100) * circumference,
-      0
-    );
+    const strokeDashoffset = -categories
+      .slice(0, idx)
+      .reduce((acc, prev) => acc + (prev.percentage / 100) * circumference, 0);
 
     return {
       ...item,
@@ -43,6 +52,15 @@ export const TenantReportsByCategory: React.FC = () => {
           {/* SVG Donut */}
           <div className="relative shrink-0 flex items-center justify-center">
             <svg width={size} height={size} className="transform -rotate-90">
+              {/* Background ring */}
+              <circle
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                fill="transparent"
+                stroke="#1e293b"
+                strokeWidth={strokeWidth}
+              />
               {slices.map((slice) => {
                 const isHovered = hoveredCategory === slice.id;
                 const isDimmed = hoveredCategory !== null && !isHovered;
@@ -80,7 +98,7 @@ export const TenantReportsByCategory: React.FC = () => {
 
           {/* Breakdown Legend */}
           <div className="w-full flex-1 space-y-1.5">
-            {TENANT_REPORTS_BY_CATEGORY.map((cat) => {
+            {categories.map((cat) => {
               const isHovered = hoveredCategory === cat.id;
               const isDimmed = hoveredCategory !== null && !isHovered;
 

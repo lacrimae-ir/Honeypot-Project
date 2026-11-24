@@ -2,18 +2,79 @@
 
 import React, { useState } from "react";
 import { Download, Calendar, HardDrive, FileText, Shield, CheckCircle2 } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const TenantFeaturedReportCard: React.FC = () => {
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const { snapshot, hitCount, recordDownload } = useTelemetry();
 
-  const handleDownload = () => {
+  const topReport = snapshot?.reports?.recentReports?.[0];
+
+  const reportTitle = topReport?.title || "Live Honeypot Telemetry Digest";
+  const reportCategory = topReport?.category || "Threat Intelligence";
+  const reportDescription =
+    topReport?.description ||
+    "Automated session digest synthesizing real-time honeypot sensors, attacker origins, targeted ports, and session security metrics.";
+  const reportDate = topReport?.generated || snapshot?.lastHitTime || "Standby";
+  const reportSize =
+    topReport?.size ||
+    (snapshot && snapshot.totalDataGb > 0 ? `${snapshot.totalDataGb} GB` : "0 MB");
+  const reportFormat = topReport?.format || "MD";
+
+  const handleDownload = async () => {
     setDownloading(true);
+
+    try {
+      await recordDownload();
+    } catch {
+      // Ignore network errors
+    }
+
     setTimeout(() => {
+      // Trigger markdown file download
+      const content = `# ${reportTitle}
+Generated: ${new Date().toUTCString()}
+Category: ${reportCategory}
+Format: ${reportFormat}
+Total Ingested Attacks: ${hitCount}
+Unique Attackers: ${snapshot?.uniqueIpsCount ?? 0}
+Targeted Countries: ${snapshot?.countriesCount ?? 0}
+Telemetry Data Volume: ${reportSize}
+
+## Executive Summary
+${reportDescription}
+
+## Targeted Honeypot Services
+${
+  snapshot && snapshot.serviceHits
+    ? Object.entries(snapshot.serviceHits)
+        .map(([svc, count]) => `- ${svc.toUpperCase()}: ${count} hits`)
+        .join("\n")
+    : "No attacks recorded yet."
+}
+
+## Top Attack Origin
+${snapshot?.threatIntel?.topThreatCountries?.[0]?.name || "Standby"}
+
+---
+Global Honeypot Project - Automated Threat Intelligence Engine
+`;
+
+      const blob = new Blob([content], { type: "text/markdown" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${reportTitle.toLowerCase().replace(/[^a-z0-9]/g, "-")}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
       setDownloading(false);
       setDownloaded(true);
       setTimeout(() => setDownloaded(false), 3000);
-    }, 1200);
+    }, 700);
   };
 
   return (
@@ -22,7 +83,7 @@ export const TenantFeaturedReportCard: React.FC = () => {
       <div className="pb-3 flex items-center justify-between">
         <h2 className="text-base font-semibold text-white tracking-tight">Featured Report</h2>
         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30">
-          QUARTERLY
+          {topReport ? "LIVE REPORT" : "STANDBY"}
         </span>
       </div>
 
@@ -36,7 +97,9 @@ export const TenantFeaturedReportCard: React.FC = () => {
 
           <div className="relative z-10 flex items-center justify-between">
             <Shield className="h-3.5 w-3.5 text-sky-400" />
-            <span className="text-[8px] font-mono text-zinc-400">Q3 2026</span>
+            <span className="text-[8px] font-mono text-zinc-400">
+              {hitCount > 0 ? `+${hitCount} HITS` : "0 HITS"}
+            </span>
           </div>
 
           <div className="relative z-10 text-center my-auto px-1">
@@ -44,13 +107,13 @@ export const TenantFeaturedReportCard: React.FC = () => {
               Global Honeypot
             </span>
             <span className="text-[7.5px] text-sky-400 font-mono tracking-widest uppercase block mt-0.5">
-              Threat Landscape
+              Threat Intelligence
             </span>
           </div>
 
           <div className="relative z-10 flex items-center justify-between text-[7.5px] text-zinc-400 border-t border-zinc-800/80 pt-1.5 font-mono">
             <span>CYBERSHIELD</span>
-            <span>1.2 GB</span>
+            <span>{reportSize}</span>
           </div>
         </div>
 
@@ -58,16 +121,15 @@ export const TenantFeaturedReportCard: React.FC = () => {
         <div className="flex-1 min-w-0 flex flex-col justify-between">
           <div>
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-500/15 text-purple-300 border border-purple-500/30">
-              Threat Intelligence
+              {reportCategory}
             </span>
 
             <h3 className="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">
-              Global Honeypot Threat Landscape Q3 2026
+              {reportTitle}
             </h3>
 
             <p className="text-[11px] text-zinc-400 mt-1.5 leading-relaxed break-words line-clamp-3">
-              An in-depth analysis of attack trends, threat actors, and emerging threats observed
-              across our global honeypot network.
+              {reportDescription}
             </p>
           </div>
 
@@ -75,21 +137,21 @@ export const TenantFeaturedReportCard: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-zinc-800/70 text-[10.5px] text-zinc-400 font-mono">
             <div className="flex items-center gap-1">
               <Calendar className="h-3 w-3 text-zinc-400" />
-              <span>Oct 30, 2026</span>
+              <span>{reportDate}</span>
             </div>
             <div className="flex items-center gap-1">
               <HardDrive className="h-3 w-3 text-zinc-400" />
-              <span>1.2 GB</span>
+              <span>{reportSize}</span>
             </div>
             <div className="flex items-center gap-1">
               <FileText className="h-3 w-3 text-rose-400" />
-              <span className="text-rose-300 font-semibold">PDF</span>
+              <span className="text-rose-300 font-semibold">{reportFormat}</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Primary CTA Button - Positioned immediately under content with clean mt-4 */}
+      {/* Primary CTA Button */}
       <div className="mt-4">
         <button
           onClick={handleDownload}

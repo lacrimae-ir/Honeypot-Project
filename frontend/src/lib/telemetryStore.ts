@@ -94,6 +94,29 @@ export interface TelemetrySnapshot {
   countryStats: CountryOriginStat[];
   exploitStats: ExploitStat[];
   threatIntel: ThreatIntelSnapshot;
+  reports: TenantReportSnapshot;
+}
+
+export interface TenantReportSnapshot {
+  totalReportsCount: number;
+  downloadsCount: number;
+  reportTrends: Array<{ date: string; label: string; count: number }>;
+  categories: Array<{
+    id: string;
+    name: string;
+    count: number;
+    percentage: number;
+    color: string;
+  }>;
+  recentReports: Array<{
+    id: string;
+    title: string;
+    description: string;
+    category: string;
+    generated: string;
+    size: string;
+    format: "PDF" | "CSV" | "JSON";
+  }>;
 }
 
 export interface ThreatIntelSnapshot {
@@ -316,6 +339,33 @@ const DEFAULT_THREAT_INTEL: ThreatIntelSnapshot = {
   iocs: [],
 };
 
+const DEFAULT_REPORTS: TenantReportSnapshot = {
+  totalReportsCount: 0,
+  downloadsCount: 0,
+  reportTrends: [
+    { date: "2026-10-01", label: "Oct 1", count: 0 },
+    { date: "2026-10-04", label: "Oct 4", count: 0 },
+    { date: "2026-10-07", label: "Oct 7", count: 0 },
+    { date: "2026-10-10", label: "Oct 10", count: 0 },
+    { date: "2026-10-13", label: "Oct 13", count: 0 },
+    { date: "2026-10-16", label: "Oct 16", count: 0 },
+    { date: "2026-10-19", label: "Oct 19", count: 0 },
+    { date: "2026-10-22", label: "Oct 22", count: 0 },
+    { date: "2026-10-25", label: "Oct 25", count: 0 },
+    { date: "2026-10-28", label: "Oct 28", count: 0 },
+    { date: "2026-10-30", label: "Oct 30", count: 0 },
+  ],
+  categories: [
+    { id: "threat_intel", name: "Threat Intelligence", count: 0, percentage: 0, color: "#3b82f6" },
+    { id: "attack_trend", name: "Attack Trend", count: 0, percentage: 0, color: "#f59e0b" },
+    { id: "service_analysis", name: "Service Analysis", count: 0, percentage: 0, color: "#06b6d4" },
+    { id: "malware_analysis", name: "Malware Analysis", count: 0, percentage: 0, color: "#a855f7" },
+    { id: "vulnerability", name: "Vulnerability", count: 0, percentage: 0, color: "#10b981" },
+    { id: "other", name: "Other", count: 0, percentage: 0, color: "#64748b" },
+  ],
+  recentReports: [],
+};
+
 const SAMPLE_ATTACK_PRESETS = [
   {
     service: "SSH",
@@ -500,6 +550,7 @@ class TelemetryStore {
   private countryStats: CountryOriginStat[] = JSON.parse(JSON.stringify(DEFAULT_COUNTRY_STATS));
   private exploitStats: ExploitStat[] = JSON.parse(JSON.stringify(DEFAULT_EXPLOIT_STATS));
   private threatIntel: ThreatIntelSnapshot = JSON.parse(JSON.stringify(DEFAULT_THREAT_INTEL));
+  private reports: TenantReportSnapshot = JSON.parse(JSON.stringify(DEFAULT_REPORTS));
 
   public getSnapshot(): TelemetrySnapshot {
     return {
@@ -526,6 +577,7 @@ class TelemetryStore {
       countryStats: JSON.parse(JSON.stringify(this.countryStats)),
       exploitStats: JSON.parse(JSON.stringify(this.exploitStats)),
       threatIntel: JSON.parse(JSON.stringify(this.threatIntel)),
+      reports: JSON.parse(JSON.stringify(this.reports)),
     };
   }
 
@@ -859,6 +911,91 @@ class TelemetryStore {
     ).length;
     this.threatIntel.ttpsObservedCount = this.threatIntel.ttps.filter((t) => t.count > 0).length;
 
+    // 12. Update Dynamic Reports
+    if (this.hitCount === 1) {
+      this.reports.recentReports.unshift({
+        id: `rep-${this.hitCount}`,
+        title: "Real-time Honeypot Telemetry Brief",
+        description: "Initial session baseline and telemetry ingestion brief.",
+        category: "Threat Intelligence",
+        generated: timeStr,
+        size: `${Math.max(1, Math.round(this.totalDataGb * 1024))} MB`,
+        format: "PDF",
+      });
+    } else if (this.hitCount === 3) {
+      this.reports.recentReports.unshift({
+        id: `rep-${this.hitCount}`,
+        title: "Service Exploitation & Port Analysis",
+        description: `Analysis across targeted services (${Object.keys(this.serviceHits)
+          .filter((k) => this.serviceHits[k] > 0)
+          .join(", ")}).`,
+        category: "Service Analysis",
+        generated: timeStr,
+        size: `${Math.max(1, Math.round(this.totalDataGb * 800))} MB`,
+        format: "PDF",
+      });
+    } else if (this.hitCount === 5) {
+      this.reports.recentReports.unshift({
+        id: `rep-${this.hitCount}`,
+        title: "Malware Family Intercepts & Botnet Signatures",
+        description: `Payload detection report covering ${this.threatIntel.malwareFamiliesCount} identified active strains.`,
+        category: "Malware Analysis",
+        generated: timeStr,
+        size: `${Math.max(1, Math.round(this.totalDataGb * 650))} MB`,
+        format: "PDF",
+      });
+    } else if (this.hitCount === 8) {
+      this.reports.recentReports.unshift({
+        id: `rep-${this.hitCount}`,
+        title: "CVE Exploitation & Ingress Matrix",
+        description: "Vulnerability analysis from honeypot probe patterns.",
+        category: "Vulnerability",
+        generated: timeStr,
+        size: `${Math.max(1, Math.round(this.totalDataGb * 450))} MB`,
+        format: "CSV",
+      });
+    } else if (this.hitCount === 10 || this.hitCount % 10 === 0) {
+      this.reports.recentReports.unshift({
+        id: `rep-${this.hitCount}`,
+        title: `Comprehensive Threat Landscape (${this.hitCount} Attacks Ingested)`,
+        description: "Complete geo-attribution, MITRE TTPs classification, and IOC digest.",
+        category: "Attack Trend",
+        generated: timeStr,
+        size: `${Number(this.totalDataGb.toFixed(2))} GB`,
+        format: "JSON",
+      });
+    }
+
+    if (this.reports.recentReports.length > 15) {
+      this.reports.recentReports.pop();
+    }
+
+    this.reports.totalReportsCount = this.reports.recentReports.length;
+
+    // Update categories based on actual recentReports
+    const catMap: Record<string, number> = {
+      "Threat Intelligence": 0,
+      "Attack Trend": 0,
+      "Service Analysis": 0,
+      "Malware Analysis": 0,
+      Vulnerability: 0,
+      Other: 0,
+    };
+    this.reports.recentReports.forEach((r) => {
+      catMap[r.category] = (catMap[r.category] || 0) + 1;
+    });
+    const totalRep = this.reports.recentReports.length;
+    this.reports.categories.forEach((cat) => {
+      cat.count = catMap[cat.name] || 0;
+      cat.percentage = totalRep > 0 ? Math.round((cat.count / totalRep) * 100) : 0;
+    });
+
+    // Update report trends (today: Oct 30)
+    if (this.reports.reportTrends.length > 0) {
+      this.reports.reportTrends[this.reports.reportTrends.length - 1].count =
+        this.reports.totalReportsCount;
+    }
+
     return attack;
   }
 
@@ -952,6 +1089,12 @@ class TelemetryStore {
     this.countryStats = JSON.parse(JSON.stringify(DEFAULT_COUNTRY_STATS));
     this.exploitStats = JSON.parse(JSON.stringify(DEFAULT_EXPLOIT_STATS));
     this.threatIntel = JSON.parse(JSON.stringify(DEFAULT_THREAT_INTEL));
+    this.reports = JSON.parse(JSON.stringify(DEFAULT_REPORTS));
+  }
+
+  public recordReportDownload(): number {
+    this.reports.downloadsCount += 1;
+    return this.reports.downloadsCount;
   }
 }
 

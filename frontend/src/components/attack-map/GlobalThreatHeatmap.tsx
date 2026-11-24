@@ -2,8 +2,11 @@
 
 import React from "react";
 import { Flame } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const GlobalThreatHeatmap: React.FC = () => {
+  const { hitCount } = useTelemetry();
+
   // Density hotspot clusters with multi-layered glow
   const heatmapClusters = [
     { cx: 210, cy: 75, r: 24, intensity: "high" }, // US East
@@ -21,9 +24,18 @@ export const GlobalThreatHeatmap: React.FC = () => {
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm">
       {/* Header */}
-      <div className="flex items-center gap-2 pb-3 border-b border-zinc-800/80">
-        <Flame className="h-4 w-4 text-rose-400" />
-        <h3 className="text-xs font-semibold text-white tracking-tight">Heatmap</h3>
+      <div className="flex items-center justify-between pb-3 border-b border-zinc-800/80">
+        <div className="flex items-center gap-2">
+          <Flame className="h-4 w-4 text-rose-400" />
+          <h3 className="text-xs font-semibold text-white tracking-tight">Heatmap</h3>
+        </div>
+        {hitCount > 0 ? (
+          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse">
+            Active
+          </span>
+        ) : (
+          <span className="text-[10px] font-mono text-zinc-500">Standby</span>
+        )}
       </div>
 
       {/* SVG Map Density Visualization */}
@@ -58,38 +70,43 @@ export const GlobalThreatHeatmap: React.FC = () => {
           <g fill="#141d2e" stroke="#1f2c42" strokeWidth="0.8">
             <path d="M120,60 L240,55 L290,75 L320,65 L350,90 L330,110 L260,140 L280,170 L220,170 L150,110 Z" />
             <path d="M250,195 L340,230 L350,270 L310,340 L260,240 Z" />
-            <path d="M430,70 L520,60 L540,115 L460,125 Z" />
-            <path d="M430,140 L540,170 L550,220 L500,310 L450,225 Z" />
-            <path d="M530,65 L760,55 L840,85 L850,130 L780,180 L670,205 L590,170 L540,100 Z" />
-            <path d="M740,265 L840,260 L850,320 L760,330 Z" />
+            <path d="M430,70 L510,60 L540,110 L480,120 Z" />
+            <path d="M440,125 L530,120 L520,230 L450,180 Z" />
+            <path d="M570,70 L800,80 L840,170 L720,180 L620,130 Z" />
+            <path d="M780,210 L840,220 L830,270 L770,260 Z" />
           </g>
 
-          {/* Heatmap Glow Density Nodes */}
-          {heatmapClusters.map((cluster, i) => {
-            const gradId =
-              cluster.intensity === "peak"
-                ? "url(#heatPeak)"
-                : cluster.intensity === "high"
-                  ? "url(#heatHigh)"
-                  : cluster.intensity === "med"
-                    ? "url(#heatMed)"
-                    : "url(#heatLow)";
+          {/* Heat clusters - scale visibility dynamically based on hitCount */}
+          <g
+            className="transition-opacity duration-700"
+            style={{ opacity: hitCount > 0 ? 0.9 : 0.15 }}
+          >
+            {heatmapClusters.map((cluster, i) => {
+              const gradId =
+                cluster.intensity === "peak"
+                  ? "url(#heatPeak)"
+                  : cluster.intensity === "high"
+                    ? "url(#heatHigh)"
+                    : cluster.intensity === "med"
+                      ? "url(#heatMed)"
+                      : "url(#heatLow)";
 
-            return (
-              <g key={i}>
-                <circle cx={cluster.cx} cy={cluster.cy} r={cluster.r * 2} fill={gradId} />
-                <circle cx={cluster.cx} cy={cluster.cy} r={cluster.r} fill={gradId} />
-              </g>
-            );
-          })}
+              return (
+                <circle
+                  key={`cluster-${cluster.cx}-${cluster.cy}-${i}`}
+                  cx={cluster.cx}
+                  cy={cluster.cy}
+                  r={hitCount > 0 ? cluster.r : cluster.r * 0.6}
+                  fill={gradId}
+                  className={hitCount > 0 ? "animate-pulse" : ""}
+                  style={{
+                    animationDuration: `${3 + (i % 3)}s`,
+                  }}
+                />
+              );
+            })}
+          </g>
         </svg>
-      </div>
-
-      {/* Spectrum Legend Bar */}
-      <div className="mt-2.5 flex items-center justify-between gap-2 text-[10px] text-zinc-400 font-mono">
-        <span>Low</span>
-        <div className="flex-1 h-1.5 rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 via-amber-400 to-rose-500 mx-2 shadow-inner" />
-        <span className="text-rose-400">High</span>
       </div>
     </div>
   );

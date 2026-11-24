@@ -1,11 +1,26 @@
 "use client";
 
 import React, { useState } from "react";
-import { TENANT_REPORT_TRENDS } from "../../data/tenantReportsData";
+import { useTelemetry } from "@/context/TelemetryContext";
 import { Calendar, ChevronDown } from "lucide-react";
 
 export const TenantReportTrendsChart: React.FC = () => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const { snapshot } = useTelemetry();
+
+  const trends = snapshot?.reports?.reportTrends || [
+    { date: "2026-10-01", label: "Oct 1", count: 0 },
+    { date: "2026-10-04", label: "Oct 4", count: 0 },
+    { date: "2026-10-07", label: "Oct 7", count: 0 },
+    { date: "2026-10-10", label: "Oct 10", count: 0 },
+    { date: "2026-10-13", label: "Oct 13", count: 0 },
+    { date: "2026-10-16", label: "Oct 16", count: 0 },
+    { date: "2026-10-19", label: "Oct 19", count: 0 },
+    { date: "2026-10-22", label: "Oct 22", count: 0 },
+    { date: "2026-10-25", label: "Oct 25", count: 0 },
+    { date: "2026-10-28", label: "Oct 28", count: 0 },
+    { date: "2026-10-30", label: "Oct 30", count: 0 },
+  ];
 
   const width = 500;
   const height = 240;
@@ -17,11 +32,12 @@ export const TenantReportTrendsChart: React.FC = () => {
   const chartWidth = width - paddingLeft - paddingRight;
   const chartHeight = height - paddingTop - paddingBottom;
 
-  const maxVal = 25;
+  const highestCount = Math.max(...trends.map((t) => t.count), 0);
+  const maxVal = Math.max(5, Math.ceil(highestCount * 1.3));
   const minVal = 0;
 
-  const points = TENANT_REPORT_TRENDS.map((d, index) => {
-    const x = paddingLeft + (index / (TENANT_REPORT_TRENDS.length - 1)) * chartWidth;
+  const points = trends.map((d, index) => {
+    const x = paddingLeft + (index / (trends.length - 1)) * chartWidth;
     const y = paddingTop + chartHeight - ((d.count - minVal) / (maxVal - minVal)) * chartHeight;
     return { ...d, x, y };
   });
@@ -35,11 +51,10 @@ export const TenantReportTrendsChart: React.FC = () => {
   } L ${points[0].x},${paddingTop + chartHeight} Z`;
 
   const yTicks = [
-    { value: 25, label: "25" },
-    { value: 20, label: "20" },
-    { value: 15, label: "15" },
-    { value: 10, label: "10" },
-    { value: 5, label: "5" },
+    { value: maxVal, label: String(maxVal) },
+    { value: Math.round(maxVal * 0.75), label: String(Math.round(maxVal * 0.75)) },
+    { value: Math.round(maxVal * 0.5), label: String(Math.round(maxVal * 0.5)) },
+    { value: Math.round(maxVal * 0.25), label: String(Math.round(maxVal * 0.25)) },
     { value: 0, label: "0" },
   ];
 

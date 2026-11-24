@@ -15,6 +15,7 @@ interface TelemetryContextType {
   resetStore: () => Promise<void>;
   toggleStream: () => void;
   setStreaming: (active: boolean) => void;
+  recordDownload: () => Promise<void>;
 }
 
 const TelemetryContext = createContext<TelemetryContextType | undefined>(undefined);
@@ -136,6 +137,20 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setIsStreaming((prev) => !prev);
   }, []);
 
+  const recordDownload = useCallback(async (): Promise<void> => {
+    try {
+      const res = await fetch("/api/telemetry/download", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.snapshot) {
+          setSnapshot(data.snapshot);
+        }
+      }
+    } catch {
+      // Ignore network errors
+    }
+  }, []);
+
   // Mount effect: fetch initial snapshot & start polling interval
   useEffect(() => {
     let isCancelled = false;
@@ -193,6 +208,7 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         resetStore,
         toggleStream,
         setStreaming: setIsStreaming,
+        recordDownload,
       }}
     >
       {children}

@@ -2,12 +2,31 @@
 
 import React, { useState } from "react";
 import { TrendingUp } from "lucide-react";
-import { ATTACK_TREND_7DAYS } from "../../data/attackMapData";
+import { useTelemetry } from "@/context/TelemetryContext";
+
+interface TrendPoint {
+  date: string;
+  label: string;
+  attacks: number;
+}
 
 export const AttackTrend7Days: React.FC = () => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const { snapshot, hitCount } = useTelemetry();
 
-  const series = ATTACK_TREND_7DAYS;
+  const series: TrendPoint[] =
+    snapshot?.dailyTrend && snapshot.dailyTrend.length > 0
+      ? snapshot.dailyTrend
+      : [
+          { date: "2024-10-24", label: "Oct 24", attacks: 0 },
+          { date: "2024-10-25", label: "Oct 25", attacks: 0 },
+          { date: "2024-10-26", label: "Oct 26", attacks: 0 },
+          { date: "2024-10-27", label: "Oct 27", attacks: 0 },
+          { date: "2024-10-28", label: "Oct 28", attacks: 0 },
+          { date: "2024-10-29", label: "Oct 29", attacks: 0 },
+          { date: "2024-10-30", label: "Oct 30", attacks: 0 },
+        ];
+
   const width = 380;
   const height = 210;
   const padLeft = 40;
@@ -17,29 +36,34 @@ export const AttackTrend7Days: React.FC = () => {
 
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
-  const maxY = 300000;
 
-  const points = series.map((pt, i) => {
-    const x = padLeft + (i / (series.length - 1)) * chartW;
+  const maxAttacks = Math.max(...series.map((s: TrendPoint) => s.attacks), 0);
+  const maxY = maxAttacks > 0 ? Math.ceil(maxAttacks * 1.25) : 10;
+
+  const points = series.map((pt: TrendPoint, i: number) => {
+    const x = padLeft + (i / Math.max(series.length - 1, 1)) * chartW;
     const y = padTop + chartH * (1 - pt.attacks / maxY);
     return { ...pt, x, y };
   });
 
-  const pathD = points.reduce((acc, curr, idx, arr) => {
-    if (idx === 0) return `M ${curr.x} ${curr.y}`;
-    const prev = arr[idx - 1];
-    const cp1x = prev.x + (curr.x - prev.x) / 2;
-    const cp1y = prev.y;
-    const cp2x = prev.x + (curr.x - prev.x) / 2;
-    const cp2y = curr.y;
-    return `${acc} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${curr.x} ${curr.y}`;
-  }, "");
+  const pathD = points.reduce(
+    (acc: string, curr: (typeof points)[0], idx: number, arr: typeof points) => {
+      if (idx === 0) return `M ${curr.x} ${curr.y}`;
+      const prev = arr[idx - 1];
+      const cp1x = prev.x + (curr.x - prev.x) / 2;
+      const cp1y = prev.y;
+      const cp2x = prev.x + (curr.x - prev.x) / 2;
+      const cp2y = curr.y;
+      return `${acc} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${curr.x} ${curr.y}`;
+    },
+    ""
+  );
 
   const areaD = `${pathD} L ${points[points.length - 1].x} ${
     padTop + chartH
   } L ${points[0].x} ${padTop + chartH} Z`;
 
-  const yTicks = [0, 50000, 100000, 150000, 200000, 250000, 300000];
+  const yTicks = [0, Math.round(maxY * 0.33), Math.round(maxY * 0.66), maxY];
 
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm">
@@ -52,7 +76,7 @@ export const AttackTrend7Days: React.FC = () => {
           </h3>
         </div>
         <span className="rounded bg-sky-950/40 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400 border border-sky-800/40">
-          284,732
+          {hitCount.toLocaleString()}
         </span>
       </div>
 
@@ -70,10 +94,10 @@ export const AttackTrend7Days: React.FC = () => {
           </defs>
 
           {/* Grid lines and Y labels */}
-          {yTicks.map((val) => {
+          {yTicks.map((val, idx) => {
             const y = padTop + chartH * (1 - val / maxY);
             return (
-              <g key={val}>
+              <g key={`ytick-${val}-${idx}`}>
                 <line
                   x1={padLeft}
                   y1={y}
@@ -91,7 +115,7 @@ export const AttackTrend7Days: React.FC = () => {
                   fontSize="8.5"
                   fontFamily="monospace"
                 >
-                  {val === 0 ? "0" : `${val / 1000}K`}
+                  {val >= 1000 ? `${(val / 1000).toFixed(1)}K` : String(val)}
                 </text>
               </g>
             );
@@ -104,7 +128,7 @@ export const AttackTrend7Days: React.FC = () => {
           <path d={pathD} fill="none" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" />
 
           {/* Points */}
-          {points.map((pt, idx) => {
+          {points.map((pt: (typeof points)[0], idx: number) => {
             const isHovered = hoveredIdx === idx;
             return (
               <g key={pt.date}>
@@ -133,9 +157,9 @@ export const AttackTrend7Days: React.FC = () => {
           })}
 
           {/* Invisible hover regions */}
-          {points.map((pt, idx) => (
+          {points.map((pt: (typeof points)[0], idx: number) => (
             <rect
-              key={pt.date}
+              key={`hover-${pt.date}`}
               x={pt.x - chartW / (series.length * 2)}
               y={padTop}
               width={chartW / series.length}

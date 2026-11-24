@@ -10,15 +10,16 @@ import {
   Check,
   FileCheck,
 } from "lucide-react";
-import { TENANT_RECENT_REPORTS } from "../../data/tenantReportsData";
+import { useTelemetry } from "@/context/TelemetryContext";
 import { TenantReportRow } from "../../types/tenant";
 
 export const TenantRecentReportsTable: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("All Categories");
-  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState<false | true>(false);
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState<boolean>(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadedIds, setDownloadedIds] = useState<string[]>([]);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const { snapshot, recordDownload } = useTelemetry();
 
   const categories = [
     "All Categories",
@@ -29,17 +30,51 @@ export const TenantRecentReportsTable: React.FC = () => {
     "Vulnerability",
   ];
 
+  const recentReports = (snapshot?.reports?.recentReports || []) as TenantReportRow[];
+
   const filteredReports =
     selectedCategory === "All Categories"
-      ? TENANT_RECENT_REPORTS
-      : TENANT_RECENT_REPORTS.filter((r) => r.category === selectedCategory);
+      ? recentReports
+      : recentReports.filter((r) => r.category === selectedCategory);
 
-  const handleDownload = (id: string) => {
-    setDownloadingId(id);
+  const handleDownload = async (report: TenantReportRow) => {
+    setDownloadingId(report.id);
+    await recordDownload();
     setTimeout(() => {
+      // Trigger dynamic report download
+      const content = `# ${report.title}
+Generated: ${new Date().toUTCString()}
+Category: ${report.category}
+Format: ${report.format}
+Total Session Attacks: ${snapshot?.hitCount ?? 0}
+Unique Attackers: ${snapshot?.uniqueIpsCount ?? 0}
+Data Volume: ${snapshot?.totalDataGb ?? 0} GB
+
+## Summary
+${report.description}
+
+## Session Ingestion Telemetry
+- Total Events Ingested: ${snapshot?.totalEvents ?? 0}
+- Targeted Services: ${
+        Object.keys(snapshot?.serviceHits ?? {})
+          .filter((k) => (snapshot?.serviceHits?.[k] ?? 0) > 0)
+          .join(", ") || "None"
+      }
+- Top Origin: ${snapshot?.threatIntel?.topThreatCountries?.[0]?.name || "N/A"}
+`;
+      const blob = new Blob([content], { type: "text/markdown" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${report.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
       setDownloadingId(null);
-      setDownloadedIds((prev) => [...prev, id]);
-    }, 1000);
+      setDownloadedIds((prev) => [...prev, report.id]);
+    }, 700);
   };
 
   const getCategoryBadge = (category: TenantReportRow["category"]) => {
@@ -149,120 +184,139 @@ export const TenantRecentReportsTable: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/50">
-              {filteredReports.map((report) => {
-                const isDownloading = downloadingId === report.id;
-                const isDownloaded = downloadedIds.includes(report.id);
-                const isMenuOpen = menuOpenId === report.id;
-
-                return (
-                  <tr key={report.id} className="hover:bg-zinc-850/30 transition-colors group">
-                    {/* Report Title & Description */}
-                    <td className="py-2.5 pr-4 max-w-sm">
-                      <div className="flex items-start gap-2.5">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-800/80 text-sky-400 border border-zinc-700/60 mt-0.5">
-                          <FileText className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-semibold text-white group-hover:text-sky-300 transition-colors truncate">
-                            {report.title}
-                          </div>
-                          <div className="text-[11px] text-zinc-400 truncate mt-0.5">
-                            {report.description}
-                          </div>
-                        </div>
+              {filteredReports.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-zinc-500 font-mono text-xs">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
+                        <FileText className="h-5 w-5 animate-pulse" />
                       </div>
-                    </td>
-
-                    {/* Category Pill */}
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${getCategoryBadge(
-                          report.category
-                        )}`}
-                      >
-                        {report.category}
+                      <span className="text-zinc-300 font-medium mt-1">
+                        Awaiting Telemetry Ingestion
                       </span>
-                    </td>
-
-                    {/* Generated Timestamp */}
-                    <td className="py-2.5 px-3 font-mono text-zinc-300 whitespace-nowrap">
-                      {report.generated}
-                    </td>
-
-                    {/* Size */}
-                    <td className="py-2.5 px-3 font-mono text-zinc-300 whitespace-nowrap">
-                      {report.size}
-                    </td>
-
-                    {/* Format Pill */}
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold border ${getFormatBadge(
-                          report.format
-                        )}`}
-                      >
-                        {report.format}
+                      <span className="text-zinc-500 max-w-sm text-[11px]">
+                        No automated reports generated yet. Trigger Attack Simulator hits to
+                        automatically compile intelligence and analytical digests.
                       </span>
-                    </td>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                filteredReports.map((report) => {
+                  const isDownloading = downloadingId === report.id;
+                  const isDownloaded = downloadedIds.includes(report.id);
+                  const isMenuOpen = menuOpenId === report.id;
 
-                    {/* Actions */}
-                    <td className="py-2.5 pl-3 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => handleDownload(report.id)}
-                          disabled={isDownloading}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                            isDownloaded
-                              ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
-                              : "bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30"
-                          }`}
+                  return (
+                    <tr key={report.id} className="hover:bg-zinc-850/30 transition-colors group">
+                      {/* Report Title & Description */}
+                      <td className="py-2.5 pr-4 max-w-sm">
+                        <div className="flex items-start gap-2.5">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-800/80 text-sky-400 border border-zinc-700/60 mt-0.5">
+                            <FileText className="h-3.5 w-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-white group-hover:text-sky-300 transition-colors truncate">
+                              {report.title}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                              {report.description}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Category Pill */}
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${getCategoryBadge(
+                            report.category
+                          )}`}
                         >
-                          {isDownloading ? (
-                            <span className="animate-spin h-3.5 w-3.5 border-2 border-sky-400 border-t-transparent rounded-full" />
-                          ) : isDownloaded ? (
-                            <FileCheck className="h-3.5 w-3.5" />
-                          ) : (
-                            <Download className="h-3.5 w-3.5" />
-                          )}
-                          <span>{isDownloaded ? "Saved" : "Download"}</span>
-                        </button>
+                          {report.category}
+                        </span>
+                      </td>
 
-                        <div className="relative">
+                      {/* Generated Timestamp */}
+                      <td className="py-2.5 px-3 font-mono text-zinc-300 whitespace-nowrap">
+                        {report.generated}
+                      </td>
+
+                      {/* Size */}
+                      <td className="py-2.5 px-3 font-mono text-zinc-300 whitespace-nowrap">
+                        {report.size}
+                      </td>
+
+                      {/* Format Pill */}
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold border ${getFormatBadge(
+                            report.format
+                          )}`}
+                        >
+                          {report.format}
+                        </span>
+                      </td>
+
+                      {/* Actions */}
+                      <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
                           <button
-                            onClick={() => setMenuOpenId(isMenuOpen ? null : report.id)}
-                            className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                            onClick={() => handleDownload(report)}
+                            disabled={isDownloading}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                              isDownloaded
+                                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
+                                : "bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30"
+                            }`}
                           >
-                            <MoreVertical className="h-4 w-4" />
+                            {isDownloading ? (
+                              <span className="animate-spin h-3.5 w-3.5 border-2 border-sky-400 border-t-transparent rounded-full" />
+                            ) : isDownloaded ? (
+                              <FileCheck className="h-3.5 w-3.5" />
+                            ) : (
+                              <Download className="h-3.5 w-3.5" />
+                            )}
+                            <span>{isDownloaded ? "Saved" : "Download"}</span>
                           </button>
 
-                          {isMenuOpen && (
-                            <div className="absolute right-0 mt-1 w-36 rounded-lg border border-zinc-800 bg-[#0e1320] p-1 shadow-xl z-50 text-left">
-                              <button
-                                onClick={() => setMenuOpenId(null)}
-                                className="w-full text-left px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 rounded-md"
-                              >
-                                View Details
-                              </button>
-                              <button
-                                onClick={() => setMenuOpenId(null)}
-                                className="w-full text-left px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 rounded-md"
-                              >
-                                Share Link
-                              </button>
-                              <button
-                                onClick={() => setMenuOpenId(null)}
-                                className="w-full text-left px-2.5 py-1.5 text-xs text-rose-400 hover:bg-rose-950/30 rounded-md"
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          )}
+                          <div className="relative">
+                            <button
+                              onClick={() => setMenuOpenId(isMenuOpen ? null : report.id)}
+                              className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </button>
+
+                            {isMenuOpen && (
+                              <div className="absolute right-0 mt-1 w-36 rounded-lg border border-zinc-800 bg-[#0e1320] p-1 shadow-xl z-50 text-left">
+                                <button
+                                  onClick={() => setMenuOpenId(null)}
+                                  className="w-full text-left px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 rounded-md"
+                                >
+                                  View Details
+                                </button>
+                                <button
+                                  onClick={() => setMenuOpenId(null)}
+                                  className="w-full text-left px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 rounded-md"
+                                >
+                                  Share Link
+                                </button>
+                                <button
+                                  onClick={() => setMenuOpenId(null)}
+                                  className="w-full text-left px-2.5 py-1.5 text-xs text-rose-400 hover:bg-rose-950/30 rounded-md"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -271,7 +325,7 @@ export const TenantRecentReportsTable: React.FC = () => {
       {/* Footer Meta */}
       <div className="mt-4 pt-3 border-t border-zinc-800/70 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
         <span>
-          Showing {filteredReports.length} of {TENANT_RECENT_REPORTS.length} Reports
+          Showing {filteredReports.length} of {recentReports.length} Reports
         </span>
         <span className="text-zinc-400 font-medium">Export Formats: PDF, CSV, JSON</span>
       </div>

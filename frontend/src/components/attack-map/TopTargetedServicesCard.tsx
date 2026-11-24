@@ -2,20 +2,50 @@
 
 import React from "react";
 import { Server } from "lucide-react";
-import { TARGETED_SERVICES_METRICS } from "../../data/attackMapData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const TopTargetedServicesCard: React.FC = () => {
+  const { snapshot, hitCount } = useTelemetry();
+
+  const servicesConfig = [
+    { service: "SSH", port: "22", key: "ssh", barColor: "#38bdf8" },
+    { service: "HTTP", port: "80", key: "http", barColor: "#0284c7" },
+    { service: "HTTPS", port: "443", key: "https", barColor: "#06b6d4" },
+    { service: "RDP", port: "3389", key: "rdp", barColor: "#f43f5e" },
+    { service: "FTP", port: "21", key: "ftp", barColor: "#f59e0b" },
+    { service: "Telnet", port: "23", key: "telnet", barColor: "#10b981" },
+  ];
+
+  const items = servicesConfig.map((cfg) => {
+    const attacks = snapshot?.serviceHits?.[cfg.key] ?? 0;
+    const percentage = hitCount > 0 ? Math.round((attacks / hitCount) * 100) : 0;
+    return {
+      service: cfg.service,
+      port: cfg.port,
+      attacks,
+      percentage,
+      barColor: cfg.barColor,
+    };
+  });
+
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm">
       {/* Header */}
-      <div className="flex items-center gap-2 pb-3 border-b border-zinc-800/80">
-        <Server className="h-4 w-4 text-sky-400" />
-        <h3 className="text-xs font-semibold text-white tracking-tight">Top Targeted Services</h3>
+      <div className="flex items-center justify-between pb-3 border-b border-zinc-800/80">
+        <div className="flex items-center gap-2">
+          <Server className="h-4 w-4 text-sky-400" />
+          <h3 className="text-xs font-semibold text-white tracking-tight">Top Targeted Services</h3>
+        </div>
+        {hitCount > 0 && (
+          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 animate-pulse">
+            Active
+          </span>
+        )}
       </div>
 
       {/* Rows */}
       <div className="mt-3 space-y-3 flex-1 flex flex-col justify-between">
-        {TARGETED_SERVICES_METRICS.map((item) => (
+        {items.map((item) => (
           <div key={item.service} className="space-y-1">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-zinc-300">
