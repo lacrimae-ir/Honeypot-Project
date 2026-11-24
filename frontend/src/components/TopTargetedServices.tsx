@@ -1,30 +1,60 @@
 "use client";
 
 import React, { useState } from "react";
-import { TOP_TARGETED_SERVICES } from "../data/mockData";
+import { useTelemetry } from "@/context/TelemetryContext";
+
+interface TargetedServiceConfig {
+  service: string;
+  port: string;
+  key: string;
+}
+
+const SERVICES_CONFIG: TargetedServiceConfig[] = [
+  { service: "SSH", port: "22", key: "SSH (22)" },
+  { service: "HTTP", port: "80", key: "HTTP (80)" },
+  { service: "HTTPS", port: "443", key: "HTTPS (443)" },
+  { service: "RDP", port: "3389", key: "RDP (3389)" },
+  { service: "FTP", port: "21", key: "FTP (21)" },
+  { service: "Telnet", port: "23", key: "Telnet (23)" },
+  { service: "Other", port: "Various", key: "Other (Various)" },
+];
 
 export const TopTargetedServices: React.FC = () => {
+  const { snapshot, hitCount } = useTelemetry();
   const [hoveredService, setHoveredService] = useState<string | null>(null);
 
-  // Maximum value for proportional width calculation (SSH is highest at 64,775)
-  const maxCount = 64775;
+  const targetedHits = snapshot?.targetedPortHits || {};
+  const counts = SERVICES_CONFIG.map((item) => targetedHits[item.key] || 0);
+  const maxCount = Math.max(1, Math.max(...counts));
 
   return (
     <div className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
       <div>
         {/* Header */}
-        <div className="pb-3">
-          <h2 className="text-base font-semibold text-white tracking-tight">
-            Top Targeted Services
-          </h2>
-          <p className="mt-0.5 text-xs text-zinc-400">Observed attempts by destination port</p>
+        <div className="pb-3 flex items-start justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-white tracking-tight">
+              Top Targeted Services
+            </h2>
+            <p className="mt-0.5 text-xs text-zinc-400">Observed attempts by destination port</p>
+          </div>
+          {hitCount > 0 ? (
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/30">
+              Active Ports
+            </span>
+          ) : (
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
+              0 Hits
+            </span>
+          )}
         </div>
 
         {/* Horizontal Bar Chart */}
         <div className="mt-3 space-y-2.5">
-          {TOP_TARGETED_SERVICES.map((item) => {
+          {SERVICES_CONFIG.map((item) => {
+            const count = targetedHits[item.key] || 0;
             const isHovered = hoveredService === item.service;
-            const barWidthPercent = (item.count / maxCount) * 100;
+            const barWidthPercent = count === 0 ? 0 : (count / maxCount) * 100;
 
             return (
               <div
@@ -41,8 +71,10 @@ export const TopTargetedServices: React.FC = () => {
                     <span className="font-semibold text-zinc-200">{item.service}</span>
                     <span className="font-mono text-[11px] text-zinc-500">({item.port})</span>
                   </div>
-                  <span className="font-mono text-xs font-semibold text-white">
-                    {item.count.toLocaleString()}
+                  <span
+                    className={`font-mono text-xs font-semibold ${count > 0 ? "text-white" : "text-zinc-500"}`}
+                  >
+                    {count.toLocaleString()}
                   </span>
                 </div>
 

@@ -17,15 +17,17 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ metrics }) => {
       <div className="grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-zinc-700">
         {metrics.map((metric) => {
           const isThreatIncrease = metric.isPositiveBad;
-          let displayVal = metric.value;
           const isTotalAttacks = metric.id === "total_attacks";
           const isUniqueIps = metric.id === "unique_ips";
+          const isCountries = metric.id === "countries";
 
+          let displayVal = "0";
           if (isTotalAttacks) {
-            displayVal = (284732 + hitCount).toLocaleString();
+            displayVal = hitCount.toLocaleString();
           } else if (isUniqueIps) {
-            const extraIps = snapshot ? Math.max(0, snapshot.uniqueIpsCount - 68421) : hitCount;
-            displayVal = (52418 + extraIps).toLocaleString();
+            displayVal = (snapshot?.uniqueIpsCount || 0).toLocaleString();
+          } else if (isCountries) {
+            displayVal = (snapshot?.countriesCount || 0).toLocaleString();
           }
 
           const isHighlighted = isTotalAttacks && hitCount > 0;
@@ -68,16 +70,22 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ metrics }) => {
               <div className="mt-2.5 flex items-center gap-1.5 text-xs">
                 <div
                   className={`inline-flex items-center gap-0.5 font-semibold ${
-                    isThreatIncrease ? "text-rose-400" : "text-emerald-400"
+                    hitCount > 0
+                      ? isThreatIncrease
+                        ? "text-rose-400"
+                        : "text-emerald-400"
+                      : "text-zinc-500"
                   }`}
                 >
                   <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
-                  <span>{metric.changePercent}%</span>
+                  <span>
+                    {hitCount > 0 ? (isTotalAttacks ? "100%" : `${metric.changePercent}%`) : "0%"}
+                  </span>
                 </div>
                 <span className="text-zinc-500 font-mono text-[11px]">
-                  {isHighlighted
+                  {hitCount > 0
                     ? `+${hitCount} live attacks intercepted this session`
-                    : metric.comparisonText}
+                    : "Awaiting simulator stream"}
                 </span>
               </div>
             </div>

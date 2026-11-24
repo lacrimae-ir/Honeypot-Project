@@ -2,69 +2,45 @@
 
 import React, { useState } from "react";
 import { ArrowUpRight, Globe2, ShieldAlert } from "lucide-react";
-import { CONTINENT_ATTACKS } from "../data/mockData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const GlobalAttackMap: React.FC = () => {
+  const { hitCount, snapshot } = useTelemetry();
   const [hoveredContinent, setHoveredContinent] = useState<string | null>(null);
 
+  const continentHits = snapshot?.continentHits || {};
+  const totalAttacks = hitCount;
+
   // SVG world continent paths (curated dark vector projection)
-  const mapNodes = [
-    {
-      id: "na",
-      name: "North America",
-      count: "42,389",
-      cx: 230,
-      cy: 160,
-      r: 24,
-      share: "14.9%",
-    },
-    {
-      id: "sa",
-      name: "South America",
-      count: "18,476",
-      cx: 330,
-      cy: 330,
-      r: 16,
-      share: "6.5%",
-    },
-    {
-      id: "eu",
-      name: "Europe",
-      count: "71,602",
-      cx: 495,
-      cy: 140,
-      r: 30,
-      share: "25.1%",
-    },
-    {
-      id: "af",
-      name: "Africa",
-      count: "9,276",
-      cx: 505,
-      cy: 270,
-      r: 14,
-      share: "3.3%",
-    },
-    {
-      id: "as",
-      name: "Asia",
-      count: "118,243",
-      cx: 695,
-      cy: 175,
-      r: 42,
-      share: "41.5%",
-      isHighest: true,
-    },
-    {
-      id: "oc",
-      name: "Oceania",
-      count: "6,746",
-      cx: 805,
-      cy: 350,
-      r: 12,
-      share: "2.4%",
-    },
+  const rawNodes = [
+    { id: "na", name: "North America", cx: 230, cy: 160 },
+    { id: "sa", name: "South America", cx: 330, cy: 330 },
+    { id: "eu", name: "Europe", cx: 495, cy: 140 },
+    { id: "af", name: "Africa", cx: 505, cy: 270 },
+    { id: "as", name: "Asia", cx: 695, cy: 175 },
+    { id: "oc", name: "Oceania", cx: 805, cy: 350 },
   ];
+
+  const maxContinentCount = Math.max(1, ...rawNodes.map((n) => continentHits[n.id] || 0));
+
+  const mapNodes = rawNodes.map((node) => {
+    const countNum = continentHits[node.id] || 0;
+    const shareNum = totalAttacks > 0 ? (countNum / totalAttacks) * 100 : 0;
+    const r =
+      countNum === 0
+        ? 8
+        : Math.min(38, Math.max(12, Math.round(10 + (countNum / maxContinentCount) * 20)));
+    const isHighest = countNum > 0 && countNum === maxContinentCount;
+
+    return {
+      ...node,
+      count: countNum.toLocaleString(),
+      countNum,
+      share: `${shareNum.toFixed(1)}%`,
+      r,
+      isHighest,
+    };
+  });
 
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
@@ -254,9 +230,9 @@ export const GlobalAttackMap: React.FC = () => {
 
       {/* Continental Breakdown Bottom Strip */}
       <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2 border-t border-zinc-800/80">
-        {CONTINENT_ATTACKS.map((continent) => {
+        {mapNodes.map((continent) => {
           const isSelected = hoveredContinent === continent.id;
-          const isAsia = continent.id === "as";
+          const isHighest = continent.isHighest;
 
           return (
             <div
@@ -266,7 +242,7 @@ export const GlobalAttackMap: React.FC = () => {
               className={`rounded-lg border px-3 py-2 transition-all cursor-pointer ${
                 isSelected
                   ? "border-sky-500/60 bg-sky-950/20"
-                  : isAsia
+                  : isHighest
                     ? "border-rose-900/50 bg-rose-950/20"
                     : "border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-800/40"
               }`}
@@ -275,12 +251,12 @@ export const GlobalAttackMap: React.FC = () => {
                 <span className="text-[11px] font-medium text-zinc-400 truncate">
                   {continent.name}
                 </span>
-                {isAsia && (
+                {isHighest && (
                   <span className="h-1.5 w-1.5 rounded-full bg-rose-500" title="Peak Region" />
                 )}
               </div>
               <div className="mt-1 font-mono text-xs font-semibold text-white">
-                {continent.count.toLocaleString()}
+                {continent.count}
               </div>
             </div>
           );

@@ -8,14 +8,17 @@ import { ATTACK_MAP_KPIS } from "../../data/attackMapData";
 export const AttackMapKpis: React.FC = () => {
   const { hitCount, snapshot } = useTelemetry();
 
-  const totalAttacksCount = 284732 + hitCount;
-  const uniqueIpsCount =
-    52418 + (snapshot ? Math.max(0, snapshot.uniqueIpsCount - 68421) : hitCount);
+  const totalAttacksCount = hitCount;
+  const uniqueIpsCount = snapshot?.uniqueIpsCount || 0;
+  const countriesCount = snapshot?.countriesCount || 0;
+  const targetedServicesCount = snapshot
+    ? Object.values(snapshot.serviceHits).filter((v) => v > 0).length
+    : 0;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {ATTACK_MAP_KPIS.map((kpi) => {
-        let displayVal = kpi.value;
+        let displayVal = "0";
         let isHighlighted = false;
 
         if (kpi.id === "total_attacks") {
@@ -24,6 +27,12 @@ export const AttackMapKpis: React.FC = () => {
         } else if (kpi.id === "unique_ips") {
           displayVal = uniqueIpsCount.toLocaleString();
           isHighlighted = hitCount > 0;
+        } else if (kpi.id === "countries") {
+          displayVal = countriesCount.toLocaleString();
+          isHighlighted = countriesCount > 0;
+        } else if (kpi.id === "targeted_services") {
+          displayVal = targetedServicesCount.toString();
+          isHighlighted = targetedServicesCount > 0;
         }
 
         return (
@@ -56,18 +65,24 @@ export const AttackMapKpis: React.FC = () => {
               </span>
               <span
                 className={`inline-flex items-center text-xs font-mono font-semibold ${
-                  kpi.id === "countries" ? "text-emerald-400" : "text-rose-400"
+                  hitCount > 0
+                    ? kpi.id === "countries"
+                      ? "text-emerald-400"
+                      : "text-rose-400"
+                    : "text-zinc-500"
                 }`}
               >
                 <ArrowUpRight className="h-3.5 w-3.5 mr-0.5" />
-                {kpi.deltaPercent}%
+                {hitCount > 0 ? `${kpi.deltaPercent}%` : "0%"}
               </span>
             </div>
 
             <span className="mt-1 text-[11px] text-zinc-500 font-mono">
               {hitCount > 0 && kpi.id === "total_attacks"
                 ? `+${hitCount} hits intercepted live in session`
-                : kpi.comparisonText}
+                : hitCount > 0
+                  ? kpi.comparisonText
+                  : "Awaiting simulator stream"}
             </span>
           </div>
         );

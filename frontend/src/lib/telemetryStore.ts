@@ -54,6 +54,7 @@ export interface ExploitStat {
 export interface TelemetrySnapshot {
   totalEvents: number;
   uniqueIpsCount: number;
+  countriesCount: number;
   totalDataGb: number;
   hitCount: number;
   lastHitTime: string | null;
@@ -73,6 +74,10 @@ export interface TelemetrySnapshot {
     medium: number;
     low: number;
   };
+  serviceHits: Record<string, number>;
+  targetedPortHits: Record<string, number>;
+  dailyTrend: Array<{ date: string; label: string; attacks: number }>;
+  continentHits: Record<string, number>;
   serviceVolumes: Record<string, number>;
   velocityTrend: VelocityTrendPoint[];
   nodeStats: Record<string, NodeStat>;
@@ -80,95 +85,27 @@ export interface TelemetrySnapshot {
   exploitStats: ExploitStat[];
 }
 
-const DEFAULT_ALERTS: TelemetryAttack[] = [
-  {
-    id: "ALT-9041",
-    time: "05:12:44 UTC",
-    timestamp: Date.now() - 3600000,
-    severity: "CRITICAL",
-    targetNode: "ssh-01",
-    sourceIp: "185.220.101.23",
-    country: "Germany",
-    countryCode: "DE",
-    service: "SSH",
-    pattern: "CVE-2024-6387 RCE Exploit Payload String",
-    cveOrType: "regreSSHion",
-  },
-  {
-    id: "ALT-9039",
-    time: "04:37:19 UTC",
-    timestamp: Date.now() - 7200000,
-    severity: "HIGH",
-    targetNode: "web-01",
-    sourceIp: "154.12.87.66",
-    country: "China",
-    countryCode: "CN",
-    service: "HTTP/HTTPS",
-    pattern: "Web Shell Multipart Upload (/cmd.php)",
-    cveOrType: "Trojan Ingress",
-  },
-  {
-    id: "ALT-9034",
-    time: "03:21:05 UTC",
-    timestamp: Date.now() - 10800000,
-    severity: "CRITICAL",
-    targetNode: "rdp-01",
-    sourceIp: "103.45.67.12",
-    country: "Russia",
-    countryCode: "RU",
-    service: "RDP",
-    pattern: "BlueKeep Handshake & Credential Spray",
-    cveOrType: "CVE-2019-0708",
-  },
-  {
-    id: "ALT-9028",
-    time: "02:56:40 UTC",
-    timestamp: Date.now() - 14400000,
-    severity: "HIGH",
-    targetNode: "telnet-01",
-    sourceIp: "78.21.34.56",
-    country: "Brazil",
-    countryCode: "BR",
-    service: "Telnet",
-    pattern: "Mirai Botnet Binary Delivery via TFTP",
-    cveOrType: "Mirai Variant",
-  },
-  {
-    id: "ALT-9021",
-    time: "01:48:12 UTC",
-    timestamp: Date.now() - 18000000,
-    severity: "WARNING",
-    targetNode: "ftp-01",
-    sourceIp: "192.168.1.100",
-    country: "United States",
-    countryCode: "US",
-    service: "FTP",
-    pattern: "Anonymous Login Buffer Overflow Probe",
-    cveOrType: "Reconnaissance",
-  },
-];
-
 const DEFAULT_VELOCITY_TREND: VelocityTrendPoint[] = [
-  { date: "Oct 1", total: 42, ssh: 22, http: 14, other: 6 },
-  { date: "Oct 4", total: 68, ssh: 35, http: 22, other: 11 },
-  { date: "Oct 7", total: 95, ssh: 48, http: 32, other: 15 },
-  { date: "Oct 10", total: 84, ssh: 42, http: 28, other: 14 },
-  { date: "Oct 13", total: 118, ssh: 60, http: 38, other: 20 },
-  { date: "Oct 16", total: 142, ssh: 74, http: 46, other: 22 },
-  { date: "Oct 19", total: 125, ssh: 64, http: 41, other: 20 },
-  { date: "Oct 22", total: 175, ssh: 92, http: 55, other: 28 },
-  { date: "Oct 24", total: 248, ssh: 130, http: 82, other: 36 },
-  { date: "Oct 27", total: 195, ssh: 104, http: 62, other: 29 },
-  { date: "Live Now", total: 215, ssh: 112, http: 70, other: 33, isLive: true },
+  { date: "Oct 1", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 4", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 7", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 10", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 13", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 16", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 19", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 22", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 24", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Oct 27", total: 0, ssh: 0, http: 0, other: 0 },
+  { date: "Live Now", total: 0, ssh: 0, http: 0, other: 0, isLive: true },
 ];
 
 const DEFAULT_COUNTRY_STATS: CountryOriginStat[] = [
-  { name: "China", code: "CN", ips: 24190, percentage: 35.4, color: "#f43f5e" },
-  { name: "Russia", code: "RU", ips: 16420, percentage: 24.0, color: "#f97316" },
-  { name: "United States", code: "US", ips: 11280, percentage: 16.5, color: "#38bdf8" },
-  { name: "Netherlands", code: "NL", ips: 6840, percentage: 10.0, color: "#34d399" },
-  { name: "Brazil", code: "BR", ips: 5470, percentage: 8.0, color: "#a78bfa" },
-  { name: "Other (137 countries)", code: "OTH", ips: 4221, percentage: 6.1, color: "#64748b" },
+  { name: "China", code: "CN", ips: 0, percentage: 0, color: "#f43f5e" },
+  { name: "Russia", code: "RU", ips: 0, percentage: 0, color: "#f97316" },
+  { name: "United States", code: "US", ips: 0, percentage: 0, color: "#38bdf8" },
+  { name: "Netherlands", code: "NL", ips: 0, percentage: 0, color: "#34d399" },
+  { name: "Brazil", code: "BR", ips: 0, percentage: 0, color: "#a78bfa" },
+  { name: "Other (Global)", code: "OTH", ips: 0, percentage: 0, color: "#64748b" },
 ];
 
 const DEFAULT_NODE_STATS: Record<string, NodeStat> = {
@@ -179,9 +116,9 @@ const DEFAULT_NODE_STATS: Record<string, NodeStat> = {
     port: "Port 22",
     type: "Low Interaction",
     location: "Singapore",
-    uptime: "99.98%",
-    volumeGb: 278.4,
-    eventsCount: 1420000,
+    uptime: "100.0%",
+    volumeGb: 0,
+    eventsCount: 0,
     status: "Online",
   },
   "web-01": {
@@ -192,8 +129,8 @@ const DEFAULT_NODE_STATS: Record<string, NodeStat> = {
     type: "Low Interaction",
     location: "United States",
     uptime: "100.0%",
-    volumeGb: 212.7,
-    eventsCount: 1180000,
+    volumeGb: 0,
+    eventsCount: 0,
     status: "Online",
   },
   "rdp-01": {
@@ -203,9 +140,9 @@ const DEFAULT_NODE_STATS: Record<string, NodeStat> = {
     port: "Port 3389",
     type: "Med Interaction",
     location: "Germany",
-    uptime: "99.90%",
-    volumeGb: 186.5,
-    eventsCount: 820000,
+    uptime: "100.0%",
+    volumeGb: 0,
+    eventsCount: 0,
     status: "Online",
   },
   "telnet-01": {
@@ -215,9 +152,9 @@ const DEFAULT_NODE_STATS: Record<string, NodeStat> = {
     port: "Port 23",
     type: "Low Interaction",
     location: "Brazil",
-    uptime: "99.70%",
-    volumeGb: 102.3,
-    eventsCount: 480000,
+    uptime: "100.0%",
+    volumeGb: 0,
+    eventsCount: 0,
     status: "Online",
   },
   "ftp-01": {
@@ -228,8 +165,8 @@ const DEFAULT_NODE_STATS: Record<string, NodeStat> = {
     type: "Low Interaction",
     location: "Japan",
     uptime: "100.0%",
-    volumeGb: 67.8,
-    eventsCount: 250000,
+    volumeGb: 0,
+    eventsCount: 0,
     status: "Online",
   },
   "mysql-01": {
@@ -239,18 +176,18 @@ const DEFAULT_NODE_STATS: Record<string, NodeStat> = {
     port: "Port 3306",
     type: "Low Interaction",
     location: "United Kingdom",
-    uptime: "99.95%",
-    volumeGb: 56.3,
-    eventsCount: 190000,
+    uptime: "100.0%",
+    volumeGb: 0,
+    eventsCount: 0,
     status: "Online",
   },
 };
 
 const DEFAULT_EXPLOIT_STATS: ExploitStat[] = [
-  { cve: "CVE-2024-6387", name: "regreSSHion OpenSSH RCE", hitsCount: 84200, tag: "SSH" },
-  { cve: "Mirai v2 Botnet", name: "Default Credential Spray", hitsCount: 91200, tag: "Telnet" },
-  { cve: "CVE-2023-46604", name: "ActiveMQ Deserialization", hitsCount: 52100, tag: "HTTP" },
-  { cve: "CVE-2021-44228", name: "Log4j JNDI Exploit String", hitsCount: 38400, tag: "HTTP" },
+  { cve: "CVE-2024-6387", name: "regreSSHion OpenSSH RCE", hitsCount: 0, tag: "SSH" },
+  { cve: "Mirai v2 Botnet", name: "Default Credential Spray", hitsCount: 0, tag: "Telnet" },
+  { cve: "CVE-2023-46604", name: "ActiveMQ Deserialization", hitsCount: 0, tag: "HTTP" },
+  { cve: "CVE-2021-44228", name: "Log4j JNDI Exploit String", hitsCount: 0, tag: "HTTP" },
 ];
 
 const SAMPLE_ATTACK_PRESETS = [
@@ -310,21 +247,22 @@ const SAMPLE_COUNTRIES = [
 ];
 
 class TelemetryStore {
-  private totalEvents = 4812940;
+  private totalEvents = 0;
   private uniqueIps = new Set<string>();
-  private baseUniqueCount = 68421;
-  private totalDataGb = 1820.0;
+  private uniqueCountries = new Set<string>();
+  private baseUniqueCount = 0;
+  private totalDataGb = 0.0;
   private hitCount = 0;
   private lastHitTime: string | null = null;
   private lastHitNode: string | null = null;
   private lastHitCountry: string | null = null;
   private lastHitSeverity: string | null = null;
-  private recentAlerts: TelemetryAttack[] = [...DEFAULT_ALERTS];
+  private recentAlerts: TelemetryAttack[] = [];
   private severityCounts = {
-    critical: 577000,
-    high: 1830000,
-    medium: 1680000,
-    low: 721000,
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
   };
   private sessionSeverityCounts = {
     critical: 0,
@@ -332,13 +270,47 @@ class TelemetryStore {
     medium: 0,
     low: 0,
   };
+  private serviceHits: Record<string, number> = {
+    "Web (HTTP/HTTPS)": 0,
+    SSH: 0,
+    RDP: 0,
+    FTP: 0,
+    Telnet: 0,
+    Other: 0,
+  };
+  private targetedPortHits: Record<string, number> = {
+    "SSH (22)": 0,
+    "HTTP (80)": 0,
+    "HTTPS (443)": 0,
+    "RDP (3389)": 0,
+    "FTP (21)": 0,
+    "Telnet (23)": 0,
+    "Other (Various)": 0,
+  };
+  private dailyTrend: Array<{ date: string; label: string; attacks: number }> = [
+    { date: "2024-10-24", label: "Oct 24", attacks: 0 },
+    { date: "2024-10-25", label: "Oct 25", attacks: 0 },
+    { date: "2024-10-26", label: "Oct 26", attacks: 0 },
+    { date: "2024-10-27", label: "Oct 27", attacks: 0 },
+    { date: "2024-10-28", label: "Oct 28", attacks: 0 },
+    { date: "2024-10-29", label: "Oct 29", attacks: 0 },
+    { date: "2024-10-30", label: "Oct 30", attacks: 0 },
+  ];
+  private continentHits: Record<string, number> = {
+    na: 0,
+    sa: 0,
+    eu: 0,
+    af: 0,
+    as: 0,
+    oc: 0,
+  };
   private serviceVolumes: Record<string, number> = {
-    SSH: 612.4,
-    "HTTP/HTTPS": 458.7,
-    RDP: 312.6,
-    Telnet: 181.5,
-    FTP: 96.8,
-    MySQL: 72.4,
+    SSH: 0,
+    "HTTP/HTTPS": 0,
+    RDP: 0,
+    Telnet: 0,
+    FTP: 0,
+    MySQL: 0,
   };
   private velocityTrend: VelocityTrendPoint[] = JSON.parse(JSON.stringify(DEFAULT_VELOCITY_TREND));
   private nodeStats: Record<string, NodeStat> = JSON.parse(JSON.stringify(DEFAULT_NODE_STATS));
@@ -349,6 +321,7 @@ class TelemetryStore {
     return {
       totalEvents: this.totalEvents,
       uniqueIpsCount: this.baseUniqueCount + this.uniqueIps.size,
+      countriesCount: this.uniqueCountries.size,
       totalDataGb: Number(this.totalDataGb.toFixed(2)),
       hitCount: this.hitCount,
       lastHitTime: this.lastHitTime,
@@ -358,6 +331,10 @@ class TelemetryStore {
       recentAlerts: this.recentAlerts.slice(0, 15),
       severityCounts: { ...this.severityCounts },
       sessionSeverityCounts: { ...this.sessionSeverityCounts },
+      serviceHits: { ...this.serviceHits },
+      targetedPortHits: { ...this.targetedPortHits },
+      dailyTrend: JSON.parse(JSON.stringify(this.dailyTrend)),
+      continentHits: { ...this.continentHits },
       serviceVolumes: { ...this.serviceVolumes },
       velocityTrend: JSON.parse(JSON.stringify(this.velocityTrend)),
       nodeStats: JSON.parse(JSON.stringify(this.nodeStats)),
@@ -405,8 +382,56 @@ class TelemetryStore {
     this.lastHitCountry = attack.country;
     this.lastHitSeverity = attack.severity;
     this.uniqueIps.add(attack.sourceIp);
+    this.uniqueCountries.add(attack.country);
 
-    // 1. Update severity breakdown
+    // 1. Update service hits & targeted ports dynamically
+    const s = (attack.service || "").toUpperCase();
+    if (s.includes("SSH")) {
+      this.serviceHits["SSH"] += 1;
+      this.targetedPortHits["SSH (22)"] += 1;
+    } else if (s.includes("HTTP") || s.includes("WEB")) {
+      this.serviceHits["Web (HTTP/HTTPS)"] += 1;
+      if (Math.random() > 0.45) {
+        this.targetedPortHits["HTTP (80)"] += 1;
+      } else {
+        this.targetedPortHits["HTTPS (443)"] += 1;
+      }
+    } else if (s.includes("RDP")) {
+      this.serviceHits["RDP"] += 1;
+      this.targetedPortHits["RDP (3389)"] += 1;
+    } else if (s.includes("FTP")) {
+      this.serviceHits["FTP"] += 1;
+      this.targetedPortHits["FTP (21)"] += 1;
+    } else if (s.includes("TELNET")) {
+      this.serviceHits["Telnet"] += 1;
+      this.targetedPortHits["Telnet (23)"] += 1;
+    } else {
+      this.serviceHits["Other"] += 1;
+      this.targetedPortHits["Other (Various)"] += 1;
+    }
+
+    // 2. Update daily trend (today's live count reflects current session hits)
+    if (this.dailyTrend.length > 0) {
+      this.dailyTrend[this.dailyTrend.length - 1].attacks = this.hitCount;
+    }
+
+    // 3. Update continent origins
+    const cCode = attack.countryCode.toUpperCase();
+    if (["CN", "SG", "ID", "JP", "IN", "KR"].includes(cCode)) {
+      this.continentHits["as"] += 1;
+    } else if (["US", "CA", "MX"].includes(cCode)) {
+      this.continentHits["na"] += 1;
+    } else if (["BR", "AR", "CL", "CO"].includes(cCode)) {
+      this.continentHits["sa"] += 1;
+    } else if (["DE", "NL", "RU", "GB", "FR", "IT"].includes(cCode)) {
+      this.continentHits["eu"] += 1;
+    } else if (["AU", "NZ"].includes(cCode)) {
+      this.continentHits["oc"] += 1;
+    } else {
+      this.continentHits["af"] += 1;
+    }
+
+    // 4. Update severity breakdown
     const sevKey = attack.severity.toLowerCase() as "critical" | "high" | "medium" | "low";
     if (this.severityCounts[sevKey] !== undefined) {
       this.severityCounts[sevKey] += 1;
@@ -416,12 +441,14 @@ class TelemetryStore {
       this.sessionSeverityCounts.medium += 1;
     }
 
-    // 2. Update service volume
+    // 5. Update service volume
     if (this.serviceVolumes[attack.service]) {
       this.serviceVolumes[attack.service] += 0.012;
+    } else {
+      this.serviceVolumes[attack.service] = 0.012;
     }
 
-    // 3. Update Velocity Trend Chart (line chart lifts upwards noticeably)
+    // 6. Update Velocity Trend Chart
     const livePoint = this.velocityTrend[this.velocityTrend.length - 1];
     if (livePoint) {
       livePoint.total += 1;
@@ -434,7 +461,7 @@ class TelemetryStore {
       }
     }
 
-    // 4. Update Node Fleet Grid
+    // 7. Update Node Fleet Grid
     if (this.nodeStats[attack.targetNode]) {
       const node = this.nodeStats[attack.targetNode];
       node.eventsCount += 1;
@@ -442,7 +469,7 @@ class TelemetryStore {
       node.lastHitTime = Date.now();
     }
 
-    // 5. Update Country Origins Chart
+    // 8. Update Country Origins Chart
     const matchedCountry = this.countryStats.find(
       (c) => c.code === attack.countryCode || c.name === attack.country
     );
@@ -456,11 +483,13 @@ class TelemetryStore {
     }
     // Recalculate country percentages
     const totalCountryIps = this.countryStats.reduce((sum, c) => sum + c.ips, 0);
-    this.countryStats.forEach((c) => {
-      c.percentage = Number(((c.ips / totalCountryIps) * 100).toFixed(1));
-    });
+    if (totalCountryIps > 0) {
+      this.countryStats.forEach((c) => {
+        c.percentage = Number(((c.ips / totalCountryIps) * 100).toFixed(1));
+      });
+    }
 
-    // 6. Update Top Targeted Exploits
+    // 9. Update Top Targeted Exploits
     const matchedExploit = this.exploitStats.find(
       (e) =>
         e.cve === attack.cveOrType ||
@@ -472,7 +501,7 @@ class TelemetryStore {
       matchedExploit.hitsCount += 1;
     }
 
-    // 7. Prepend to alerts list
+    // 10. Prepend to alerts list
     this.recentAlerts.unshift(attack);
     if (this.recentAlerts.length > 50) {
       this.recentAlerts.pop();
@@ -490,20 +519,22 @@ class TelemetryStore {
   }
 
   public reset(): void {
-    this.totalEvents = 4812940;
+    this.totalEvents = 0;
     this.uniqueIps.clear();
-    this.totalDataGb = 1820.0;
+    this.uniqueCountries.clear();
+    this.baseUniqueCount = 0;
+    this.totalDataGb = 0.0;
     this.hitCount = 0;
     this.lastHitTime = null;
     this.lastHitNode = null;
     this.lastHitCountry = null;
     this.lastHitSeverity = null;
-    this.recentAlerts = [...DEFAULT_ALERTS];
+    this.recentAlerts = [];
     this.severityCounts = {
-      critical: 577000,
-      high: 1830000,
-      medium: 1680000,
-      low: 721000,
+      critical: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
     };
     this.sessionSeverityCounts = {
       critical: 0,
@@ -511,13 +542,47 @@ class TelemetryStore {
       medium: 0,
       low: 0,
     };
+    this.serviceHits = {
+      "Web (HTTP/HTTPS)": 0,
+      SSH: 0,
+      RDP: 0,
+      FTP: 0,
+      Telnet: 0,
+      Other: 0,
+    };
+    this.targetedPortHits = {
+      "SSH (22)": 0,
+      "HTTP (80)": 0,
+      "HTTPS (443)": 0,
+      "RDP (3389)": 0,
+      "FTP (21)": 0,
+      "Telnet (23)": 0,
+      "Other (Various)": 0,
+    };
+    this.dailyTrend = [
+      { date: "2024-10-24", label: "Oct 24", attacks: 0 },
+      { date: "2024-10-25", label: "Oct 25", attacks: 0 },
+      { date: "2024-10-26", label: "Oct 26", attacks: 0 },
+      { date: "2024-10-27", label: "Oct 27", attacks: 0 },
+      { date: "2024-10-28", label: "Oct 28", attacks: 0 },
+      { date: "2024-10-29", label: "Oct 29", attacks: 0 },
+      { date: "2024-10-30", label: "Oct 30", attacks: 0 },
+    ];
+    this.continentHits = {
+      na: 0,
+      sa: 0,
+      eu: 0,
+      af: 0,
+      as: 0,
+      oc: 0,
+    };
     this.serviceVolumes = {
-      SSH: 612.4,
-      "HTTP/HTTPS": 458.7,
-      RDP: 312.6,
-      Telnet: 181.5,
-      FTP: 96.8,
-      MySQL: 72.4,
+      SSH: 0,
+      "HTTP/HTTPS": 0,
+      RDP: 0,
+      Telnet: 0,
+      FTP: 0,
+      MySQL: 0,
     };
     this.velocityTrend = JSON.parse(JSON.stringify(DEFAULT_VELOCITY_TREND));
     this.nodeStats = JSON.parse(JSON.stringify(DEFAULT_NODE_STATS));

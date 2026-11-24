@@ -2,12 +2,33 @@
 
 import React, { useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 import { HONEYPOT_SERVICES } from "../data/mockData";
 
 export const HoneypotServicesTable: React.FC = () => {
+  const { snapshot } = useTelemetry();
   const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredServices = HONEYPOT_SERVICES.filter(
+  const targetedHits = snapshot?.targetedPortHits || {};
+
+  const servicesData = HONEYPOT_SERVICES.map((s) => {
+    let count = 0;
+    if (s.port === "22") count = targetedHits["SSH (22)"] || 0;
+    else if (s.port === "80") count = targetedHits["HTTP (80)"] || 0;
+    else if (s.port === "443") count = targetedHits["HTTPS (443)"] || 0;
+    else if (s.port === "3389") count = targetedHits["RDP (3389)"] || 0;
+    else if (s.port === "21") count = targetedHits["FTP (21)"] || 0;
+    else if (s.port === "23") count = targetedHits["Telnet (23)"] || 0;
+    else count = targetedHits["Other (Various)"] || 0;
+
+    return {
+      ...s,
+      attacks24h: count,
+      vsPrevious24h: count > 0 ? s.vsPrevious24h : 0,
+    };
+  });
+
+  const filteredServices = servicesData.filter(
     (s) =>
       s.service.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.port.toLowerCase().includes(searchTerm.toLowerCase())

@@ -11,11 +11,11 @@ export const TenantOverviewKpis: React.FC = () => {
     ? snapshot.totalEvents >= 1_000_000
       ? `${(snapshot.totalEvents / 1_000_000).toFixed(4)}M`
       : snapshot.totalEvents.toLocaleString()
-    : "4.8129M";
+    : "0";
 
-  const uniqueIpsStr = snapshot ? snapshot.uniqueIpsCount.toLocaleString() : "68,421";
+  const uniqueIpsStr = snapshot ? snapshot.uniqueIpsCount.toLocaleString() : "0";
 
-  const quotaUsedGb = snapshot ? 2.4 + hitCount * 0.002 : 2.4;
+  const quotaUsedGb = snapshot ? hitCount * 0.002 : 0;
   const quotaPercent = Math.min(100, Math.round((quotaUsedGb / 10) * 100));
 
   const kpisData = [

@@ -94,13 +94,13 @@ export const LiveSimulatorWidget: React.FC = () => {
             <div className="bg-zinc-900/80 border border-zinc-800 rounded-lg p-2.5">
               <span className="text-[10px] text-zinc-400 block">Total Ingested Events</span>
               <span className="text-sm font-bold text-white">
-                {snapshot ? snapshot.totalEvents.toLocaleString() : "4,812,940"}
+                {snapshot ? snapshot.totalEvents.toLocaleString() : "0"}
               </span>
             </div>
             <div className="bg-zinc-900/80 border border-zinc-800 rounded-lg p-2.5">
               <span className="text-[10px] text-zinc-400 block">Unique Attackers</span>
               <span className="text-sm font-bold text-sky-400">
-                {snapshot ? snapshot.uniqueIpsCount.toLocaleString() : "68,421"}
+                {snapshot ? snapshot.uniqueIpsCount.toLocaleString() : "0"}
               </span>
             </div>
           </div>
