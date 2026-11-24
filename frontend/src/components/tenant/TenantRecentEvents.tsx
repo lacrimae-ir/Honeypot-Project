@@ -1,10 +1,24 @@
 "use client";
 
 import React from "react";
-import { ArrowRight } from "lucide-react";
-import { TENANT_RECENT_EVENTS } from "../../data/tenantData";
+import { ArrowRight, ShieldAlert } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const TenantRecentEvents: React.FC = () => {
+  const { snapshot } = useTelemetry();
+  const alerts = snapshot?.recentAlerts || [];
+
+  const getServiceColor = (service: string) => {
+    const s = service.toLowerCase();
+    if (s.includes("ssh")) return "#38bdf8";
+    if (s.includes("http")) return "#34d399";
+    if (s.includes("rdp")) return "#a78bfa";
+    if (s.includes("telnet")) return "#f472b6";
+    if (s.includes("ftp")) return "#fb923c";
+    if (s.includes("mysql")) return "#22d3ee";
+    return "#94a3b8";
+  };
+
   return (
     <div className="rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm flex flex-col justify-between h-full">
       {/* Header */}
@@ -38,27 +52,48 @@ export const TenantRecentEvents: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/60 font-mono">
-            {TENANT_RECENT_EVENTS.map((ev) => (
-              <tr key={ev.id} className="hover:bg-zinc-800/30 transition-colors">
-                <td className="py-2.5 text-zinc-400 text-[11px] whitespace-nowrap">{ev.timeUtc}</td>
-                <td className="py-2.5 whitespace-nowrap">
-                  <span
-                    className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border"
-                    style={{
-                      backgroundColor: `${ev.serviceColor}15`,
-                      color: ev.serviceColor,
-                      borderColor: `${ev.serviceColor}35`,
-                    }}
-                  >
-                    {ev.service}
-                  </span>
-                </td>
-                <td className="py-2.5 font-mono text-zinc-200 whitespace-nowrap">{ev.sourceIp}</td>
-                <td className="py-2.5 text-zinc-300 font-sans text-xs truncate max-w-[200px]">
-                  {ev.eventDescription}
+            {alerts.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="py-10 text-center text-zinc-500 font-mono text-xs">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <ShieldAlert className="h-5 w-5 text-zinc-600 animate-pulse" />
+                    <span>
+                      No attack attempts captured yet. Trigger Attack Simulator to stream live
+                      telemetry.
+                    </span>
+                  </div>
                 </td>
               </tr>
-            ))}
+            ) : (
+              alerts.slice(0, 5).map((ev) => {
+                const color = getServiceColor(ev.service);
+                return (
+                  <tr key={ev.id} className="hover:bg-zinc-800/30 transition-colors">
+                    <td className="py-2.5 text-zinc-400 text-[11px] whitespace-nowrap">
+                      {ev.time}
+                    </td>
+                    <td className="py-2.5 whitespace-nowrap">
+                      <span
+                        className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border"
+                        style={{
+                          backgroundColor: `${color}15`,
+                          color,
+                          borderColor: `${color}35`,
+                        }}
+                      >
+                        {ev.service}
+                      </span>
+                    </td>
+                    <td className="py-2.5 font-mono text-zinc-200 whitespace-nowrap">
+                      {ev.sourceIp}
+                    </td>
+                    <td className="py-2.5 text-zinc-300 font-sans text-xs truncate max-w-[200px]">
+                      {ev.pattern || ev.cveOrType}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>

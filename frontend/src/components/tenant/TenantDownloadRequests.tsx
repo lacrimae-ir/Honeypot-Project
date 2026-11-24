@@ -1,10 +1,36 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Download, Eye } from "lucide-react";
-import { TENANT_DOWNLOAD_REQUESTS } from "../../data/tenantData";
+import { ArrowRight, Download, FileArchive } from "lucide-react";
+import { useTelemetry } from "@/context/TelemetryContext";
+
+interface DownloadRow {
+  id: string;
+  requestedOn: string;
+  dataType: string;
+  status: "Completed" | "Approved" | "Pending";
+  actionType: "Download" | "View";
+}
 
 export const TenantDownloadRequests: React.FC = () => {
+  const { snapshot } = useTelemetry();
+  const downloadsCount = snapshot?.reports?.downloadsCount ?? 0;
+  const lastTime = snapshot?.lastHitTime || "Just now";
+
+  // Generate dynamic requests list when downloads have been triggered
+  const requests: DownloadRow[] = [];
+  if (downloadsCount > 0) {
+    for (let i = 1; i <= Math.min(downloadsCount, 4); i++) {
+      requests.push({
+        id: `#DWL-20261030-00${i}`,
+        requestedOn: lastTime,
+        dataType: i === 1 ? "Threat Landscape Digest (.md)" : "Telemetry PCAP Archive (.zip)",
+        status: "Completed",
+        actionType: "Download",
+      });
+    }
+  }
+
   return (
     <div className="rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm flex flex-col justify-between h-full">
       {/* Header */}
@@ -37,30 +63,34 @@ export const TenantDownloadRequests: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/60 font-mono">
-            {TENANT_DOWNLOAD_REQUESTS.map((req) => (
-              <tr key={req.id} className="hover:bg-zinc-800/30 transition-colors">
-                <td className="py-2.5 text-zinc-200 font-semibold whitespace-nowrap">{req.id}</td>
-                <td className="py-2.5 text-zinc-400 text-[11px] whitespace-nowrap">
-                  {req.requestedOn}
+            {requests.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-10 text-center text-zinc-500 font-mono text-xs">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <FileArchive className="h-5 w-5 text-zinc-600 animate-pulse" />
+                    <span>
+                      No download packages requested yet. Use the Reports tab to download session
+                      intelligence briefs.
+                    </span>
+                  </div>
                 </td>
-                <td className="py-2.5 text-zinc-300 font-sans text-xs whitespace-nowrap">
-                  {req.dataType}
-                </td>
-                <td className="py-2.5 whitespace-nowrap">
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border ${
-                      req.status === "Pending"
-                        ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                        : req.status === "Approved"
-                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                          : "bg-sky-500/10 text-sky-400 border-sky-500/30"
-                    }`}
-                  >
-                    {req.status}
-                  </span>
-                </td>
-                <td className="py-2.5 text-right whitespace-nowrap">
-                  {req.actionType === "Download" ? (
+              </tr>
+            ) : (
+              requests.map((req) => (
+                <tr key={req.id} className="hover:bg-zinc-800/30 transition-colors">
+                  <td className="py-2.5 text-zinc-200 font-semibold whitespace-nowrap">{req.id}</td>
+                  <td className="py-2.5 text-zinc-400 text-[11px] whitespace-nowrap">
+                    {req.requestedOn}
+                  </td>
+                  <td className="py-2.5 text-zinc-300 font-sans text-xs whitespace-nowrap">
+                    {req.dataType}
+                  </td>
+                  <td className="py-2.5 whitespace-nowrap">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
+                      {req.status}
+                    </span>
+                  </td>
+                  <td className="py-2.5 text-right whitespace-nowrap">
                     <button
                       type="button"
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 transition-colors cursor-pointer"
@@ -68,18 +98,10 @@ export const TenantDownloadRequests: React.FC = () => {
                       <Download className="h-3 w-3" />
                       <span>Download</span>
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 transition-colors cursor-pointer"
-                    >
-                      <Eye className="h-3 w-3" />
-                      <span>View</span>
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

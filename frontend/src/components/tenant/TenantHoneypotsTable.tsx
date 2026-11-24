@@ -2,9 +2,133 @@
 
 import React from "react";
 import { MoreHorizontal } from "lucide-react";
-import { TENANT_CONTRIBUTED_HONEYPOTS } from "../../data/tenantData";
+import { useTelemetry } from "@/context/TelemetryContext";
+
+interface ContributedNode {
+  id: string;
+  name: string;
+  service: string;
+  serviceColor: string;
+  type: string;
+  location: string;
+  flag: string;
+  status: string;
+  data30Days: string;
+}
 
 export const TenantHoneypotsTable: React.FC = () => {
+  const { snapshot, hitCount } = useTelemetry();
+
+  const nodeFlags: Record<string, string> = {
+    Singapore: "🇸🇬",
+    "United States": "🇺🇸",
+    Germany: "🇩🇪",
+    Brazil: "🇧🇷",
+    Japan: "🇯🇵",
+    "United Kingdom": "🇬🇧",
+  };
+
+  const getServiceColor = (service: string) => {
+    const s = service.toLowerCase();
+    if (s.includes("ssh")) return "#38bdf8";
+    if (s.includes("http")) return "#34d399";
+    if (s.includes("rdp")) return "#a78bfa";
+    if (s.includes("telnet")) return "#f472b6";
+    if (s.includes("ftp")) return "#fb923c";
+    if (s.includes("mysql")) return "#22d3ee";
+    return "#94a3b8";
+  };
+
+  const nodesList: ContributedNode[] = snapshot?.nodeStats
+    ? Object.values(snapshot.nodeStats).map((n) => {
+        const flag = nodeFlags[n.location] || "🌐";
+        const serviceColor = getServiceColor(n.service);
+        const dataStr = n.volumeGb > 0 ? `${n.volumeGb} GB` : "0 MB";
+        const status = n.eventsCount > 0 ? "Active" : "Standby";
+
+        return {
+          id: n.id,
+          name: n.name,
+          service: n.service,
+          serviceColor,
+          type: n.type,
+          location: n.location,
+          flag,
+          status,
+          data30Days: dataStr,
+        };
+      })
+    : [
+        {
+          id: "hp-01",
+          name: "ssh-01",
+          service: "SSH",
+          serviceColor: "#38bdf8",
+          type: "Low Interaction",
+          location: "Singapore",
+          flag: "🇸🇬",
+          status: "Standby",
+          data30Days: "0 MB",
+        },
+        {
+          id: "hp-02",
+          name: "web-01",
+          service: "HTTP/HTTPS",
+          serviceColor: "#34d399",
+          type: "Low Interaction",
+          location: "United States",
+          flag: "🇺🇸",
+          status: "Standby",
+          data30Days: "0 MB",
+        },
+        {
+          id: "hp-03",
+          name: "rdp-01",
+          service: "RDP",
+          serviceColor: "#a78bfa",
+          type: "Med Interaction",
+          location: "Germany",
+          flag: "🇩🇪",
+          status: "Standby",
+          data30Days: "0 MB",
+        },
+        {
+          id: "hp-04",
+          name: "telnet-01",
+          service: "Telnet",
+          serviceColor: "#f472b6",
+          type: "Low Interaction",
+          location: "Brazil",
+          flag: "🇧🇷",
+          status: "Standby",
+          data30Days: "0 MB",
+        },
+        {
+          id: "hp-05",
+          name: "ftp-01",
+          service: "FTP",
+          serviceColor: "#fb923c",
+          type: "Low Interaction",
+          location: "Japan",
+          flag: "🇯🇵",
+          status: "Standby",
+          data30Days: "0 MB",
+        },
+        {
+          id: "hp-06",
+          name: "mysql-01",
+          service: "MySQL",
+          serviceColor: "#22d3ee",
+          type: "Low Interaction",
+          location: "United Kingdom",
+          flag: "🇬🇧",
+          status: "Standby",
+          data30Days: "0 MB",
+        },
+      ];
+
+  const activeNodesCount = nodesList.filter((n) => n.status === "Active").length;
+
   return (
     <div className="rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm flex flex-col justify-between h-full">
       {/* Header */}
@@ -17,8 +141,16 @@ export const TenantHoneypotsTable: React.FC = () => {
             Active sensor nodes deployed under your tenant account
           </p>
         </div>
-        <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
-          5 / 5 Healthy
+        <span
+          className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full border ${
+            hitCount > 0
+              ? "text-sky-300 bg-sky-500/10 border-sky-500/30 animate-pulse"
+              : "text-zinc-400 bg-zinc-800/80 border-zinc-700"
+          }`}
+        >
+          {activeNodesCount > 0
+            ? `${activeNodesCount} / ${nodesList.length} Active`
+            : `${nodesList.length} Nodes Standby`}
         </span>
       </div>
 
@@ -37,7 +169,7 @@ export const TenantHoneypotsTable: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/60 font-mono">
-            {TENANT_CONTRIBUTED_HONEYPOTS.map((hp) => (
+            {nodesList.map((hp) => (
               <tr key={hp.id} className="hover:bg-zinc-800/30 transition-colors">
                 <td className="py-2.5 font-semibold text-white whitespace-nowrap">{hp.name}</td>
                 <td className="py-2.5 whitespace-nowrap">
@@ -60,29 +192,31 @@ export const TenantHoneypotsTable: React.FC = () => {
                   {hp.location}
                 </td>
                 <td className="py-2.5 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-400 text-[11px]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Online
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                      hp.status === "Active"
+                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                        : "bg-zinc-800/80 text-zinc-400 border-zinc-700"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        hp.status === "Active" ? "bg-emerald-400 animate-pulse" : "bg-zinc-500"
+                      }`}
+                    />
+                    {hp.status}
                   </span>
                 </td>
-                <td className="py-2.5 text-white font-semibold whitespace-nowrap">
+                <td className="py-2.5 font-mono text-zinc-200 whitespace-nowrap">
                   {hp.data30Days}
                 </td>
                 <td className="py-2.5 text-right whitespace-nowrap">
-                  <div className="inline-flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      className="px-2.5 py-1 rounded text-[11px] font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition-colors cursor-pointer"
-                    >
-                      View
-                    </button>
-                    <button
-                      type="button"
-                      className="p-1 rounded text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                    >
-                      <MoreHorizontal className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className="p-1 rounded text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </button>
                 </td>
               </tr>
             ))}

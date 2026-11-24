@@ -1,10 +1,45 @@
 "use client";
 
 import React from "react";
-import { TENANT_SERVICE_CONTRIBUTIONS } from "../../data/tenantData";
+import { useTelemetry } from "@/context/TelemetryContext";
+
+interface TopServiceItem {
+  id: string;
+  name: string;
+  volumeGb: number;
+  percentage: number;
+  color: string;
+}
 
 export const TenantTopServices: React.FC = () => {
-  const items = TENANT_SERVICE_CONTRIBUTIONS;
+  const { snapshot, hitCount } = useTelemetry();
+
+  const totalGb = snapshot ? snapshot.totalDataGb : 0;
+
+  const rawServices: Array<{ id: string; name: string; hitKey: string; color: string }> = [
+    { id: "ssh", name: "SSH", hitKey: "SSH", color: "#38bdf8" },
+    { id: "http_https", name: "HTTP/HTTPS", hitKey: "HTTP/HTTPS", color: "#34d399" },
+    { id: "rdp", name: "RDP", hitKey: "RDP", color: "#a78bfa" },
+    { id: "telnet", name: "Telnet", hitKey: "Telnet", color: "#f472b6" },
+    { id: "ftp", name: "FTP", hitKey: "FTP", color: "#fb923c" },
+    { id: "mysql", name: "MySQL", hitKey: "MySQL", color: "#22d3ee" },
+  ];
+
+  const items: TopServiceItem[] = rawServices.map((svc) => {
+    const hits =
+      (snapshot?.serviceHits?.[svc.hitKey] ?? 0) +
+      (svc.id === "http_https" ? (snapshot?.serviceHits?.["Web (HTTP/HTTPS)"] ?? 0) : 0);
+    const percentage = hitCount > 0 ? Math.round((hits / hitCount) * 100) : 0;
+    const volumeGb = totalGb > 0 ? Number(((totalGb * percentage) / 100).toFixed(2)) : 0;
+
+    return {
+      id: svc.id,
+      name: svc.name,
+      volumeGb,
+      percentage,
+      color: svc.color,
+    };
+  });
 
   return (
     <div className="rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm flex flex-col justify-between h-full">
@@ -20,7 +55,7 @@ export const TenantTopServices: React.FC = () => {
       </div>
 
       {/* Progress Bars List */}
-      <div className="mt-3 space-y-2 flex-1 flex flex-col justify-between">
+      <div className="mt-3 space-y-2.5 flex-1 flex flex-col justify-between">
         {items.map((svc) => (
           <div key={svc.id} className="flex items-center gap-3 text-xs">
             {/* Service Name */}
@@ -31,7 +66,7 @@ export const TenantTopServices: React.FC = () => {
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{
-                  width: `${svc.percentage * 2.2}%`,
+                  width: `${svc.percentage}%`,
                   backgroundColor: svc.color,
                 }}
               />
