@@ -1,12 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { SERVICE_TREND_7DAYS } from "../../data/serviceOverviewData";
+import { useTelemetry } from "@/context/TelemetryContext";
 
 export const AttackTrendByServiceChart: React.FC = () => {
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const { hitCount, snapshot } = useTelemetry();
+  const [hoveredLine, setHoveredLine] = useState<string | null>(null);
 
-  const series = SERVICE_TREND_7DAYS;
+  const series = snapshot?.serviceTrend7Days || [
+    { date: "Oct 24", label: "Oct 24", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 25", label: "Oct 25", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 26", label: "Oct 26", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 27", label: "Oct 27", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 28", label: "Oct 28", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 29", label: "Oct 29", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 30", label: "Oct 30", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+  ];
+
   const lines = [
     { key: "ssh", label: "SSH", color: "#38bdf8" },
     { key: "http", label: "HTTP/HTTPS", color: "#f97316" },
@@ -25,7 +35,11 @@ export const AttackTrendByServiceChart: React.FC = () => {
 
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
-  const maxY = 100000;
+
+  // Compute dynamic max value
+  const allValues = series.flatMap((pt) => [pt.ssh, pt.http, pt.rdp, pt.ftp, pt.telnet, pt.other]);
+  const highestVal = Math.max(...allValues, 0);
+  const maxY = highestVal === 0 ? 10 : Math.max(10, Math.ceil(highestVal * 1.3));
 
   const createLinePath = (key: keyof (typeof series)[0]) => {
     const points = series.map((pt, i) => {
@@ -46,7 +60,21 @@ export const AttackTrendByServiceChart: React.FC = () => {
     }, "");
   };
 
-  const yTicks = [0, 20000, 40000, 60000, 80000, 100000];
+  const formatTick = (val: number) => {
+    if (val >= 1000) return `${Math.round(val / 1000)}K`;
+    return String(Math.round(val));
+  };
+
+  const yTicks = [
+    0,
+    Math.round(maxY * 0.25),
+    Math.round(maxY * 0.5),
+    Math.round(maxY * 0.75),
+    maxY,
+  ];
+
+  // Peak callout on today (Oct 30)
+  const peakVal = hitCount.toLocaleString();
 
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4 shadow-sm overflow-hidden">
@@ -56,7 +84,7 @@ export const AttackTrendByServiceChart: React.FC = () => {
           Attack Trend by Service <span className="text-zinc-400 font-normal">(Last 7 Days)</span>
         </h3>
         <span className="rounded bg-sky-950/40 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400 border border-sky-800/40">
-          64,775
+          {peakVal}
         </span>
       </div>
 
@@ -88,129 +116,84 @@ export const AttackTrendByServiceChart: React.FC = () => {
                   fontSize="8.5"
                   fontFamily="monospace"
                 >
-                  {val === 0 ? "0" : `${val / 1000}K`}
+                  {formatTick(val)}
                 </text>
               </g>
             );
           })}
 
           {/* Render each Service Line */}
-          {lines.map((line) => (
-            <path
-              key={line.key}
-              d={createLinePath(line.key)}
-              fill="none"
-              stroke={line.color}
-              strokeWidth="2"
-              strokeLinecap="round"
-              opacity="0.9"
-            />
-          ))}
+          {lines.map((line) => {
+            const isHovered = hoveredLine === line.key;
+            const isDimmed = hoveredLine !== null && !isHovered;
 
-          {/* Peak point marker on SSH (last point) */}
-          <circle
-            cx={padLeft + chartW}
-            cy={padTop + chartH * (1 - 64775 / maxY)}
-            r="4.5"
-            fill="#38bdf8"
-            stroke="#ffffff"
-            strokeWidth="2"
-          />
+            return (
+              <path
+                key={line.key}
+                d={createLinePath(line.key)}
+                fill="none"
+                stroke={line.color}
+                strokeWidth={isHovered ? 2.5 : 1.6}
+                opacity={isDimmed ? 0.3 : 1}
+                className="transition-all duration-300 cursor-pointer"
+                onMouseEnter={() => setHoveredLine(line.key)}
+                onMouseLeave={() => setHoveredLine(null)}
+              />
+            );
+          })}
 
-          {/* X axis dates */}
+          {/* X axis labels */}
           {series.map((pt, i) => {
             const x = padLeft + (i / (series.length - 1)) * chartW;
-            const isHovered = hoveredIdx === i;
+            const isToday = i === series.length - 1;
             return (
               <text
                 key={pt.date}
                 x={x}
                 y={height - 6}
                 textAnchor="middle"
-                fill={isHovered ? "#38bdf8" : "#64748b"}
+                fill={isToday ? "#e2e8f0" : "#64748b"}
+                fontWeight={isToday ? "600" : "400"}
                 fontSize="8.5"
                 fontFamily="monospace"
-                className="transition-colors"
               >
                 {pt.label}
               </text>
             );
           })}
 
-          {/* Guideline on hover */}
-          {hoveredIdx !== null && (
-            <line
-              x1={padLeft + (hoveredIdx / (series.length - 1)) * chartW}
-              y1={padTop}
-              x2={padLeft + (hoveredIdx / (series.length - 1)) * chartW}
-              y2={padTop + chartH}
-              stroke="#38bdf8"
-              strokeWidth="1"
-              strokeDasharray="2 2"
+          {/* Vertex dot on highest line on today's point */}
+          {hitCount > 0 && (
+            <circle
+              cx={padLeft + chartW}
+              cy={padTop + chartH * (1 - highestVal / maxY)}
+              r="3.5"
+              fill="#38bdf8"
+              stroke="#ffffff"
+              strokeWidth="1.5"
+              className="animate-pulse"
             />
           )}
-
-          {/* Invisible hover areas */}
-          {series.map((pt, i) => {
-            const x = padLeft + (i / (series.length - 1)) * chartW;
-            return (
-              <rect
-                key={pt.date}
-                x={x - chartW / (series.length * 2)}
-                y={padTop}
-                width={chartW / series.length}
-                height={chartH}
-                fill="transparent"
-                className="cursor-pointer"
-                onMouseEnter={() => setHoveredIdx(i)}
-                onMouseLeave={() => setHoveredIdx(null)}
-              />
-            );
-          })}
         </svg>
-
-        {/* Hover Tooltip Breakdown */}
-        {hoveredIdx !== null && (
-          <div
-            className="absolute pointer-events-none z-30 rounded-lg border border-zinc-700/80 bg-[#090d16]/95 px-3 py-2 text-[10px] font-mono shadow-xl backdrop-blur-md text-white"
-            style={{
-              left: `${((padLeft + (hoveredIdx / (series.length - 1)) * chartW) / width) * 100}%`,
-              top: "10%",
-              transform: "translateX(-50%)",
-            }}
-          >
-            <div className="font-semibold border-b border-zinc-800 pb-1 text-sky-400">
-              {series[hoveredIdx].date}
-            </div>
-            <div className="mt-1 space-y-0.5">
-              <div className="flex justify-between gap-3 text-sky-400">
-                <span>SSH:</span>
-                <span>{series[hoveredIdx].ssh.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between gap-3 text-orange-400">
-                <span>HTTP:</span>
-                <span>{series[hoveredIdx].http.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between gap-3 text-purple-400">
-                <span>RDP:</span>
-                <span>{series[hoveredIdx].rdp.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between gap-3 text-rose-400">
-                <span>FTP:</span>
-                <span>{series[hoveredIdx].ftp.toLocaleString()}</span>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* Bottom Legend */}
-      <div className="mt-3 pt-2.5 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zinc-400">
-        {lines.map((l) => (
-          <span key={l.key} className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: l.color }} />
-            <span>{l.label}</span>
-          </span>
+      {/* Legend */}
+      <div className="pt-2 border-t border-zinc-800/80 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-zinc-400">
+        {lines.map((line) => (
+          <div
+            key={line.key}
+            onMouseEnter={() => setHoveredLine(line.key)}
+            onMouseLeave={() => setHoveredLine(null)}
+            className={`flex items-center gap-1 cursor-pointer transition-opacity ${
+              hoveredLine && hoveredLine !== line.key ? "opacity-35" : "opacity-100"
+            }`}
+          >
+            <span
+              className="h-1.5 w-1.5 rounded-full shrink-0"
+              style={{ backgroundColor: line.color }}
+            />
+            <span>{line.label}</span>
+          </div>
         ))}
       </div>
     </div>

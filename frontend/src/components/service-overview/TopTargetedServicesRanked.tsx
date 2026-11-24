@@ -1,12 +1,47 @@
 "use client";
 
 import React, { useState } from "react";
-import { SERVICE_SHARES } from "../../data/serviceOverviewData";
+import { useTelemetry } from "@/context/TelemetryContext";
+
+interface RankedItem {
+  id: string;
+  name: string;
+  color: string;
+  attacks: number;
+  percentage: number;
+}
 
 export const TopTargetedServicesRanked: React.FC = () => {
+  const { hitCount, snapshot } = useTelemetry();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const maxAttacks = 64775;
+  const serviceHits = snapshot?.serviceHits || {};
+  const total = hitCount;
+
+  const rawItems = [
+    { id: "ssh", name: "SSH", color: "#38bdf8", attacks: serviceHits["SSH"] || 0 },
+    { id: "http", name: "HTTP/HTTPS", color: "#f97316", attacks: serviceHits["HTTP/HTTPS"] || 0 },
+    { id: "rdp", name: "RDP", color: "#a855f7", attacks: serviceHits["RDP"] || 0 },
+    { id: "ftp", name: "FTP", color: "#f43f5e", attacks: serviceHits["FTP"] || 0 },
+    { id: "telnet", name: "Telnet", color: "#10b981", attacks: serviceHits["Telnet"] || 0 },
+    {
+      id: "web",
+      name: "Web (HTTP/HTTPS)",
+      color: "#06b6d4",
+      attacks: snapshot?.targetedPortHits?.["HTTPS (443)"] || 0,
+    },
+    { id: "mysql", name: "MySQL", color: "#f59e0b", attacks: serviceHits["MySQL"] || 0 },
+    { id: "other", name: "Other", color: "#64748b", attacks: serviceHits["Other"] || 0 },
+  ];
+
+  const items: RankedItem[] = rawItems
+    .map((item) => ({
+      ...item,
+      percentage: total > 0 ? Number(((item.attacks / total) * 100).toFixed(1)) : 0,
+    }))
+    .sort((a, b) => b.attacks - a.attacks);
+
+  const maxAttacks = Math.max(1, Math.max(...items.map((i) => i.attacks)));
 
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4 shadow-sm overflow-hidden">
@@ -19,9 +54,9 @@ export const TopTargetedServicesRanked: React.FC = () => {
 
       {/* Ranked List */}
       <div className="mt-2 space-y-2 flex-1 flex flex-col justify-between">
-        {SERVICE_SHARES.map((item, idx) => {
+        {items.map((item, idx) => {
           const isHovered = hoveredIdx === idx;
-          const barWidthPercent = (item.attacks / maxAttacks) * 100;
+          const barWidthPercent = item.attacks === 0 ? 0 : (item.attacks / maxAttacks) * 100;
 
           return (
             <div
@@ -39,7 +74,11 @@ export const TopTargetedServicesRanked: React.FC = () => {
                 </span>
 
                 <div className="flex items-center gap-2 font-mono text-[11px]">
-                  <span className="text-white font-semibold">{item.attacks.toLocaleString()}</span>
+                  <span
+                    className={`font-semibold ${item.attacks > 0 ? "text-white" : "text-zinc-500"}`}
+                  >
+                    {item.attacks.toLocaleString()}
+                  </span>
                   <span className="text-zinc-400 w-10 text-right">{item.percentage}%</span>
                 </div>
               </div>

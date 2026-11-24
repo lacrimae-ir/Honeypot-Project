@@ -77,6 +77,16 @@ export interface TelemetrySnapshot {
   serviceHits: Record<string, number>;
   targetedPortHits: Record<string, number>;
   dailyTrend: Array<{ date: string; label: string; attacks: number }>;
+  serviceTrend7Days: Array<{
+    date: string;
+    label: string;
+    ssh: number;
+    http: number;
+    rdp: number;
+    ftp: number;
+    telnet: number;
+    other: number;
+  }>;
   continentHits: Record<string, number>;
   serviceVolumes: Record<string, number>;
   velocityTrend: VelocityTrendPoint[];
@@ -273,9 +283,11 @@ class TelemetryStore {
   private serviceHits: Record<string, number> = {
     "Web (HTTP/HTTPS)": 0,
     SSH: 0,
+    "HTTP/HTTPS": 0,
     RDP: 0,
     FTP: 0,
     Telnet: 0,
+    MySQL: 0,
     Other: 0,
   };
   private targetedPortHits: Record<string, number> = {
@@ -295,6 +307,24 @@ class TelemetryStore {
     { date: "2024-10-28", label: "Oct 28", attacks: 0 },
     { date: "2024-10-29", label: "Oct 29", attacks: 0 },
     { date: "2024-10-30", label: "Oct 30", attacks: 0 },
+  ];
+  private serviceTrend7Days: Array<{
+    date: string;
+    label: string;
+    ssh: number;
+    http: number;
+    rdp: number;
+    ftp: number;
+    telnet: number;
+    other: number;
+  }> = [
+    { date: "Oct 24", label: "Oct 24", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 25", label: "Oct 25", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 26", label: "Oct 26", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 27", label: "Oct 27", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 28", label: "Oct 28", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 29", label: "Oct 29", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+    { date: "Oct 30", label: "Oct 30", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
   ];
   private continentHits: Record<string, number> = {
     na: 0,
@@ -334,6 +364,7 @@ class TelemetryStore {
       serviceHits: { ...this.serviceHits },
       targetedPortHits: { ...this.targetedPortHits },
       dailyTrend: JSON.parse(JSON.stringify(this.dailyTrend)),
+      serviceTrend7Days: JSON.parse(JSON.stringify(this.serviceTrend7Days)),
       continentHits: { ...this.continentHits },
       serviceVolumes: { ...this.serviceVolumes },
       velocityTrend: JSON.parse(JSON.stringify(this.velocityTrend)),
@@ -390,7 +421,8 @@ class TelemetryStore {
       this.serviceHits["SSH"] += 1;
       this.targetedPortHits["SSH (22)"] += 1;
     } else if (s.includes("HTTP") || s.includes("WEB")) {
-      this.serviceHits["Web (HTTP/HTTPS)"] += 1;
+      this.serviceHits["Web (HTTP/HTTPS)"] = (this.serviceHits["Web (HTTP/HTTPS)"] || 0) + 1;
+      this.serviceHits["HTTP/HTTPS"] = (this.serviceHits["HTTP/HTTPS"] || 0) + 1;
       if (Math.random() > 0.45) {
         this.targetedPortHits["HTTP (80)"] += 1;
       } else {
@@ -405,6 +437,9 @@ class TelemetryStore {
     } else if (s.includes("TELNET")) {
       this.serviceHits["Telnet"] += 1;
       this.targetedPortHits["Telnet (23)"] += 1;
+    } else if (s.includes("MYSQL") || s.includes("SQL")) {
+      this.serviceHits["MySQL"] = (this.serviceHits["MySQL"] || 0) + 1;
+      this.targetedPortHits["Other (Various)"] += 1;
     } else {
       this.serviceHits["Other"] += 1;
       this.targetedPortHits["Other (Various)"] += 1;
@@ -413,6 +448,18 @@ class TelemetryStore {
     // 2. Update daily trend (today's live count reflects current session hits)
     if (this.dailyTrend.length > 0) {
       this.dailyTrend[this.dailyTrend.length - 1].attacks = this.hitCount;
+    }
+
+    // 2b. Update 7-day multi-service trend for Service Overview
+    if (this.serviceTrend7Days.length > 0) {
+      const today7 = this.serviceTrend7Days[this.serviceTrend7Days.length - 1];
+      today7.ssh = this.serviceHits["SSH"] || 0;
+      today7.http =
+        (this.serviceHits["HTTP/HTTPS"] || 0) + (this.serviceHits["Web (HTTP/HTTPS)"] || 0);
+      today7.rdp = this.serviceHits["RDP"] || 0;
+      today7.ftp = this.serviceHits["FTP"] || 0;
+      today7.telnet = this.serviceHits["Telnet"] || 0;
+      today7.other = (this.serviceHits["Other"] || 0) + (this.serviceHits["MySQL"] || 0);
     }
 
     // 3. Update continent origins
@@ -545,9 +592,11 @@ class TelemetryStore {
     this.serviceHits = {
       "Web (HTTP/HTTPS)": 0,
       SSH: 0,
+      "HTTP/HTTPS": 0,
       RDP: 0,
       FTP: 0,
       Telnet: 0,
+      MySQL: 0,
       Other: 0,
     };
     this.targetedPortHits = {
@@ -567,6 +616,15 @@ class TelemetryStore {
       { date: "2024-10-28", label: "Oct 28", attacks: 0 },
       { date: "2024-10-29", label: "Oct 29", attacks: 0 },
       { date: "2024-10-30", label: "Oct 30", attacks: 0 },
+    ];
+    this.serviceTrend7Days = [
+      { date: "Oct 24", label: "Oct 24", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+      { date: "Oct 25", label: "Oct 25", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+      { date: "Oct 26", label: "Oct 26", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+      { date: "Oct 27", label: "Oct 27", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+      { date: "Oct 28", label: "Oct 28", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+      { date: "Oct 29", label: "Oct 29", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
+      { date: "Oct 30", label: "Oct 30", ssh: 0, http: 0, rdp: 0, ftp: 0, telnet: 0, other: 0 },
     ];
     this.continentHits = {
       na: 0,

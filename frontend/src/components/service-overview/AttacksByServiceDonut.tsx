@@ -1,13 +1,51 @@
 "use client";
 
 import React, { useState } from "react";
-import { SERVICE_SHARES } from "../../data/serviceOverviewData";
+import { useTelemetry } from "@/context/TelemetryContext";
+
+interface DonutItem {
+  id: string;
+  name: string;
+  color: string;
+  attacks: number;
+  percentage: number;
+}
+
+const SERVICE_CONFIG = [
+  { id: "ssh", name: "SSH", color: "#38bdf8", key: "SSH" },
+  { id: "http", name: "HTTP/HTTPS", color: "#f97316", key: "HTTP/HTTPS" },
+  { id: "rdp", name: "RDP", color: "#a855f7", key: "RDP" },
+  { id: "ftp", name: "FTP", color: "#f43f5e", key: "FTP" },
+  { id: "telnet", name: "Telnet", color: "#10b981", key: "Telnet" },
+  { id: "web", name: "Web (HTTP/HTTPS)", color: "#06b6d4", key: "Web (HTTP/HTTPS)" },
+  { id: "mysql", name: "MySQL", color: "#f59e0b", key: "MySQL" },
+  { id: "other", name: "Other", color: "#64748b", key: "Other" },
+];
 
 export const AttacksByServiceDonut: React.FC = () => {
+  const { hitCount, snapshot } = useTelemetry();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const total = 284732;
-  const items = SERVICE_SHARES;
+  const total = hitCount;
+  const serviceHits = snapshot?.serviceHits || {};
+
+  // Build items dynamically
+  const items: DonutItem[] = SERVICE_CONFIG.map((cfg) => {
+    let attacks = serviceHits[cfg.key] || 0;
+    if (cfg.id === "web") {
+      attacks = snapshot?.targetedPortHits?.["HTTPS (443)"] || 0;
+    }
+    const percentage = total > 0 ? Number(((attacks / total) * 100).toFixed(1)) : 0;
+    return {
+      id: cfg.id,
+      name: cfg.name,
+      color: cfg.color,
+      attacks,
+      percentage,
+    };
+  });
+
+  const activeItems = items.filter((it) => it.attacks > 0);
 
   // Compact viewBox dimensions for pixel-perfect fit without overflow
   const size = 180;
@@ -15,10 +53,12 @@ export const AttacksByServiceDonut: React.FC = () => {
   const radius = 60;
   const innerRadius = 40;
 
-  const slices = items.map((item, idx) => {
-    const prevPercentageSum = items.slice(0, idx).reduce((sum, prev) => sum + prev.percentage, 0);
+  const slices = activeItems.map((item, idx) => {
+    const prevPercentageSum = activeItems
+      .slice(0, idx)
+      .reduce((sum, prev) => sum + prev.percentage, 0);
     const startAngle = -90 + (prevPercentageSum / 100) * 360;
-    const sliceAngle = (item.percentage / 100) * 360;
+    const sliceAngle = Math.max(2, (item.percentage / 100) * 360);
     const endAngle = startAngle + sliceAngle;
 
     const startRad = (startAngle * Math.PI) / 180;
@@ -35,10 +75,8 @@ export const AttacksByServiceDonut: React.FC = () => {
     const iy2 = center + innerRadius * Math.sin(startRad);
 
     const largeArc = sliceAngle > 180 ? 1 : 0;
-
     const pathD = `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} L ${ix1} ${iy1} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${ix2} ${iy2} Z`;
 
-    // Mid angle for percentage label outside slice
     const midAngle = startAngle + sliceAngle / 2;
     const midRad = (midAngle * Math.PI) / 180;
     const labelRadius = radius + 14;
@@ -56,10 +94,19 @@ export const AttacksByServiceDonut: React.FC = () => {
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4 shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="pb-2.5 border-b border-zinc-800/80">
+      <div className="pb-2.5 border-b border-zinc-800/80 flex items-center justify-between">
         <h3 className="text-xs font-semibold text-white tracking-tight">
           Attacks by Service <span className="text-zinc-400 font-normal">(24h)</span>
         </h3>
+        {total > 0 ? (
+          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-sky-500/10 text-sky-400 border border-sky-500/30">
+            {total.toLocaleString()} total
+          </span>
+        ) : (
+          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
+            0 hits
+          </span>
+        )}
       </div>
 
       {/* Donut and Legend Flex Container */}
@@ -70,6 +117,18 @@ export const AttacksByServiceDonut: React.FC = () => {
             viewBox={`0 0 ${size} ${size}`}
             className="w-32 h-32 sm:w-36 sm:h-36 select-none overflow-visible"
           >
+            {/* Background inactive ring */}
+            <circle
+              cx={center}
+              cy={center}
+              r={(radius + innerRadius) / 2}
+              fill="none"
+              stroke="#1e293b"
+              strokeWidth={radius - innerRadius}
+              opacity="0.5"
+            />
+
+            {/* Active Slices */}
             {slices.map((slice) => {
               const isHovered = hoveredId === slice.id;
               return (
@@ -89,6 +148,7 @@ export const AttacksByServiceDonut: React.FC = () => {
 
             {/* Percentage labels outside slices */}
             {slices.map((slice) => {
+              if (slice.percentage < 4) return null;
               const isHovered = hoveredId === slice.id;
               return (
                 <text
@@ -100,29 +160,34 @@ export const AttacksByServiceDonut: React.FC = () => {
                   fontSize="7.5"
                   fontFamily="monospace"
                   fontWeight="600"
-                  className="pointer-events-none"
                 >
                   {slice.percentage}%
                 </text>
               );
             })}
-          </svg>
 
-          {/* Center Text in Donut Hole */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="font-mono text-sm sm:text-base font-bold text-white tracking-tight">
-              {hoveredId
-                ? items.find((i) => i.id === hoveredId)?.attacks.toLocaleString()
-                : total.toLocaleString()}
-            </span>
-            <span className="text-[8.5px] text-zinc-400 font-medium">
-              {hoveredId ? items.find((i) => i.id === hoveredId)?.name : "Total Attacks"}
-            </span>
-          </div>
+            {/* Center Label */}
+            <text
+              x={center}
+              y={center - 3}
+              textAnchor="middle"
+              className="font-mono text-xs sm:text-sm font-bold fill-white"
+            >
+              {total.toLocaleString()}
+            </text>
+            <text
+              x={center}
+              y={center + 10}
+              textAnchor="middle"
+              className="text-[7.5px] uppercase tracking-wider fill-zinc-400 font-sans"
+            >
+              Total Attacks
+            </text>
+          </svg>
         </div>
 
-        {/* Legend on the Right */}
-        <div className="flex-1 min-w-0 space-y-1 font-mono text-[11px]">
+        {/* Legend */}
+        <div className="flex-1 flex flex-col justify-center space-y-1 sm:space-y-1.5 min-w-0 pr-1">
           {items.map((item) => {
             const isHovered = hoveredId === item.id;
             return (
@@ -130,29 +195,20 @@ export const AttacksByServiceDonut: React.FC = () => {
                 key={item.id}
                 onMouseEnter={() => setHoveredId(item.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                className={`flex items-center justify-between px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
-                  isHovered ? "bg-zinc-800/60" : "hover:bg-zinc-800/30"
-                }`}
+                className={`flex items-center justify-between text-[11px] font-mono transition-opacity cursor-pointer ${
+                  isHovered ? "text-white font-semibold" : "text-zinc-300"
+                } ${hoveredId && !isHovered ? "opacity-35" : "opacity-100"}`}
               >
-                {/* Left: Dot + Name */}
-                <div className="flex items-center gap-1.5 min-w-0 pr-1">
+                <div className="flex items-center gap-1.5 truncate">
                   <span
-                    className="h-2 w-2 rounded-full shrink-0"
+                    className="h-1.5 w-1.5 rounded-full shrink-0"
                     style={{ backgroundColor: item.color }}
                   />
-                  <span
-                    className={`font-sans text-xs truncate ${
-                      isHovered ? "text-white font-semibold" : "text-zinc-300"
-                    }`}
-                  >
-                    {item.name}
-                  </span>
+                  <span className="truncate">{item.name}</span>
                 </div>
-
-                {/* Right: Count + % (shrink-0 guarantees no wrapping or cutting off!) */}
-                <div className="flex items-center gap-2 shrink-0 text-right">
-                  <span className="text-white font-semibold">{item.attacks.toLocaleString()}</span>
-                  <span className="text-zinc-400 w-8 sm:w-9 text-right">{item.percentage}%</span>
+                <div className="flex items-center gap-1.5 shrink-0 pl-1">
+                  <span className="text-zinc-400">{item.attacks.toLocaleString()}</span>
+                  <span className="w-9 text-right text-zinc-500 font-sans">{item.percentage}%</span>
                 </div>
               </div>
             );
