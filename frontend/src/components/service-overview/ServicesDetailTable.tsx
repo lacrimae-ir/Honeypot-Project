@@ -1,17 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Terminal,
-  Globe,
-  Lock,
-  FileCode,
-  Radio,
-  Database,
-  Layers,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface ServiceDetailRow {
@@ -25,26 +15,6 @@ interface ServiceDetailRow {
 export const ServicesDetailTable: React.FC = () => {
   const { hitCount, snapshot } = useTelemetry();
   const serviceHits = snapshot?.serviceHits || {};
-
-  const getServiceIcon = (id: string) => {
-    switch (id) {
-      case "ssh":
-        return <Terminal className="h-3.5 w-3.5" />;
-      case "http":
-      case "web":
-        return <Globe className="h-3.5 w-3.5" />;
-      case "rdp":
-        return <Lock className="h-3.5 w-3.5" />;
-      case "ftp":
-        return <FileCode className="h-3.5 w-3.5" />;
-      case "telnet":
-        return <Radio className="h-3.5 w-3.5" />;
-      case "mysql":
-        return <Database className="h-3.5 w-3.5" />;
-      default:
-        return <Layers className="h-3.5 w-3.5" />;
-    }
-  };
 
   const rawServices = [
     { id: "ssh", name: "SSH", color: "#38bdf8", attacks: serviceHits["SSH"] || 0 },
@@ -95,17 +65,9 @@ export const ServicesDetailTable: React.FC = () => {
           <tbody className="divide-y divide-zinc-800/60 font-mono text-[11px]">
             {services.map((item) => (
               <tr key={item.id} className="group hover:bg-zinc-800/30 transition-colors">
-                {/* Service Name & Icon */}
+                {/* Service Name (Icons removed) */}
                 <td className="py-2 font-sans font-medium text-zinc-200 group-hover:text-white">
-                  <div className="flex items-center gap-2">
-                    <div
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-white"
-                      style={{ backgroundColor: `${item.color}33`, color: item.color }}
-                    >
-                      {getServiceIcon(item.id)}
-                    </div>
-                    <span className="truncate max-w-[110px]">{item.name}</span>
-                  </div>
+                  <span className="truncate">{item.name}</span>
                 </td>
 
                 {/* Attacks Count */}
