@@ -23,6 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: "threat-intel", label: "Threat Intelligence" },
     { id: "reports", label: "Reports" },
     { id: "about", label: "About" },
+    { id: "settings", label: "Settings" },
   ];
 
   return (

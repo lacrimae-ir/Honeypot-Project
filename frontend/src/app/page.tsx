@@ -18,6 +18,7 @@ import { ServiceOverviewView } from "../components/service-overview/ServiceOverv
 import { LoginView } from "../components/auth/LoginView";
 import { TenantDashboardView } from "../components/tenant/TenantDashboardView";
 import { TenantReportsView } from "../components/tenant/TenantReportsView";
+import { SettingsView } from "../components/settings/SettingsView";
 import { TelemetryProvider } from "../context/TelemetryContext";
 import { LiveSimulatorWidget } from "../components/common/LiveSimulatorWidget";
 import { KPI_METRICS } from "../data/mockData";
@@ -44,6 +45,7 @@ const ADMIN_TABS = [
   "threat-intelligence",
   "reports",
   "about",
+  "settings",
 ];
 
 const getCurrentUserFromHash = (hashStr: string): "admin" | "tenant" | null => {
@@ -233,6 +235,8 @@ export default function HoneypotDashboardPage() {
             <ThreatIntelligenceView />
           ) : activeTab === "reports" ? (
             <TenantReportsView />
+          ) : activeTab === "settings" ? (
+            <SettingsView />
           ) : (
             <>
               {/* Page Header with Time Range & Last Updated */}
