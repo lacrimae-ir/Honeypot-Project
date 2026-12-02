@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { TrendingUp, ShieldAlert, Cloud, Key, Download, Check } from "lucide-react";
+import { Download, Check } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 export const IntelligenceHighlights: React.FC = () => {
@@ -112,36 +112,6 @@ ${(snapshot?.threatIntel?.ttps || [])
     }, 600);
   };
 
-  const getIcon = (type: string) => {
-    switch (type) {
-      case "trend":
-        return <TrendingUp className="h-4 w-4 text-rose-400" />;
-      case "ransomware":
-        return <ShieldAlert className="h-4 w-4 text-amber-400" />;
-      case "c2":
-        return <Cloud className="h-4 w-4 text-sky-400" />;
-      case "bruteforce":
-        return <Key className="h-4 w-4 text-emerald-400" />;
-      default:
-        return <ShieldAlert className="h-4 w-4 text-sky-400" />;
-    }
-  };
-
-  const getBadgeBg = (type: string) => {
-    switch (type) {
-      case "trend":
-        return "bg-rose-500/10 border-rose-500/20";
-      case "ransomware":
-        return "bg-amber-500/10 border-amber-500/20";
-      case "c2":
-        return "bg-sky-500/10 border-sky-500/20";
-      case "bruteforce":
-        return "bg-emerald-500/10 border-emerald-500/20";
-      default:
-        return "bg-zinc-800 border-zinc-700";
-    }
-  };
-
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
       {/* Header */}
@@ -158,15 +128,7 @@ ${(snapshot?.threatIntel?.ttps || [])
         {/* Highlights List */}
         <div className="mt-2 space-y-3">
           {highlights.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-start gap-3 p-2 rounded-lg hover:bg-zinc-800/30 transition-colors"
-            >
-              <div
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${getBadgeBg(item.type)}`}
-              >
-                {getIcon(item.type)}
-              </div>
+            <div key={item.id} className="p-2 rounded-lg hover:bg-zinc-800/30 transition-colors">
               <div className="min-w-0 flex-1">
                 <h3 className="text-xs font-semibold text-zinc-200">{item.title}</h3>
                 <p

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Shield, Lock, LogOut } from "lucide-react";
+import { Lock, LogOut } from "lucide-react";
 
 interface NavbarProps {
   activeTab: string;
@@ -30,10 +30,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Brand Logo & Tagline */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-700/60 bg-gradient-to-br from-zinc-800 to-zinc-900 shadow-inner">
-              <Shield className="h-4.5 w-4.5 text-sky-400" />
-            </div>
+          <div className="flex items-center shrink-0">
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-semibold tracking-tight text-white text-sm whitespace-nowrap">

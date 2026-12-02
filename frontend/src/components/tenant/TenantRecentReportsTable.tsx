@@ -112,16 +112,11 @@ ${report.description}
       <div>
         {/* Table Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-400">
-              <FileText className="h-4.5 w-4.5" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-white tracking-tight">Recent Reports</h2>
-              <p className="mt-0.5 text-xs text-zinc-400">
-                Latest reports generated from your honeypot data.
-              </p>
-            </div>
+          <div>
+            <h2 className="text-base font-semibold text-white tracking-tight">Recent Reports</h2>
+            <p className="mt-0.5 text-xs text-zinc-400">
+              Latest reports generated from your honeypot data.
+            </p>
           </div>
 
           {/* Header Controls: View All + Category Filter */}
@@ -211,17 +206,12 @@ ${report.description}
                     <tr key={report.id} className="hover:bg-zinc-850/30 transition-colors group">
                       {/* Report Title & Description */}
                       <td className="py-2.5 pr-4 max-w-sm">
-                        <div className="flex items-start gap-2.5">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-800/80 text-sky-400 border border-zinc-700/60 mt-0.5">
-                            <FileText className="h-3.5 w-3.5" />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-white group-hover:text-sky-300 transition-colors truncate">
+                            {report.title}
                           </div>
-                          <div className="min-w-0">
-                            <div className="font-semibold text-white group-hover:text-sky-300 transition-colors truncate">
-                              {report.title}
-                            </div>
-                            <div className="text-[11px] text-zinc-400 truncate mt-0.5">
-                              {report.description}
-                            </div>
+                          <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                            {report.description}
                           </div>
                         </div>
                       </td>

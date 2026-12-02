@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Shield, Plus, Minus, RotateCcw } from "lucide-react";
+import { Plus, Minus, RotateCcw } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import { ThreatMapCanvas } from "../common/ThreatMapCanvas";
 
@@ -27,16 +27,11 @@ export const GlobalLiveAttackMap: React.FC = () => {
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-5 shadow-sm">
       {/* Header */}
       <div className="flex items-start justify-between pb-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400">
-            <Shield className="h-4.5 w-4.5" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-white tracking-tight">Global Attack Map</h2>
-            <p className="mt-0.5 text-xs text-zinc-400">
-              Live visualization of cyber attacks targeting our honeypot services
-            </p>
-          </div>
+        <div>
+          <h2 className="text-base font-semibold text-white tracking-tight">Global Attack Map</h2>
+          <p className="mt-0.5 text-xs text-zinc-400">
+            Live visualization of cyber attacks targeting our honeypot services
+          </p>
         </div>
       </div>
 

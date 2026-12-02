@@ -1,41 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { FilePlus2, Download, Sliders, Calendar, ChevronRight, CheckCircle2 } from "lucide-react";
+import { ChevronRight, CheckCircle2 } from "lucide-react";
 import { TENANT_REPORT_TYPE_ACTIONS } from "../../data/tenantReportsData";
 
 export const TenantReportTypesCard: React.FC = () => {
   const [activeFeedback, setActiveFeedback] = useState<string | null>(null);
-
-  const getIcon = (iconName: string) => {
-    switch (iconName) {
-      case "FilePlus":
-        return <FilePlus2 className="h-4 w-4 text-sky-400" />;
-      case "Download":
-        return <Download className="h-4 w-4 text-cyan-400" />;
-      case "Sliders":
-        return <Sliders className="h-4 w-4 text-purple-400" />;
-      case "Calendar":
-        return <Calendar className="h-4 w-4 text-amber-400" />;
-      default:
-        return <FilePlus2 className="h-4 w-4 text-sky-400" />;
-    }
-  };
-
-  const getBgColor = (iconName: string) => {
-    switch (iconName) {
-      case "FilePlus":
-        return "bg-sky-500/10 border-sky-500/20";
-      case "Download":
-        return "bg-cyan-500/10 border-cyan-500/20";
-      case "Sliders":
-        return "bg-purple-500/10 border-purple-500/20";
-      case "Calendar":
-        return "bg-amber-500/10 border-amber-500/20";
-      default:
-        return "bg-sky-500/10 border-sky-500/20";
-    }
-  };
 
   const handleAction = (title: string) => {
     setActiveFeedback(`Opened ${title}`);
@@ -69,20 +39,11 @@ export const TenantReportTypesCard: React.FC = () => {
               onClick={() => handleAction(action.title)}
               className="w-full flex items-center justify-between p-3 rounded-xl border border-zinc-800/70 bg-zinc-900/50 hover:bg-zinc-800/60 hover:border-zinc-700 transition-all cursor-pointer text-left group"
             >
-              <div className="flex items-center gap-3">
-                <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${getBgColor(
-                    action.iconName
-                  )} transition-transform group-hover:scale-105`}
-                >
-                  {getIcon(action.iconName)}
-                </div>
-                <div>
-                  <h4 className="text-xs font-semibold text-zinc-100 group-hover:text-white transition-colors">
-                    {action.title}
-                  </h4>
-                  <p className="text-[11px] text-zinc-400 mt-0.5">{action.description}</p>
-                </div>
+              <div>
+                <h4 className="text-xs font-semibold text-zinc-100 group-hover:text-white transition-colors">
+                  {action.title}
+                </h4>
+                <p className="text-[11px] text-zinc-400 mt-0.5">{action.description}</p>
               </div>
 
               <ChevronRight className="h-4 w-4 text-zinc-500 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all shrink-0" />
