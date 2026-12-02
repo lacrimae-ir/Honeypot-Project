@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Building2, Save, CheckCircle2, Info } from "lucide-react";
+import { Save, CheckCircle2, Info } from "lucide-react";
 
 export const GeneralInfoCard: React.FC = () => {
   const [tenantName, setTenantName] = useState("CyberShield Research Lab");
@@ -24,18 +24,11 @@ export const GeneralInfoCard: React.FC = () => {
       <form onSubmit={handleSave} className="flex flex-col justify-between h-full space-y-4">
         <div>
           {/* Header */}
-          <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-800/60">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
-              <Building2 className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-white tracking-tight">
-                General Information
-              </h3>
-              <p className="text-[11px] text-zinc-400 mt-0.5">
-                Manage your tenant&apos;s basic information and preferences.
-              </p>
-            </div>
+          <div className="pb-3 border-b border-zinc-800/60">
+            <h3 className="text-sm font-semibold text-white tracking-tight">General Information</h3>
+            <p className="text-[11px] text-zinc-400 mt-0.5">
+              Manage your tenant&apos;s basic information and preferences.
+            </p>
           </div>
 
           {/* Form Fields */}

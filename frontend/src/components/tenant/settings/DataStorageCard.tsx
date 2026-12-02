@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Database, Cloud } from "lucide-react";
 
 export const DataStorageCard: React.FC = () => {
   const [retentionPeriod, setRetentionPeriod] = useState("6 months (default)");
@@ -11,16 +10,11 @@ export const DataStorageCard: React.FC = () => {
     <div className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm h-full">
       <div>
         {/* Header */}
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-800/60">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
-            <Database className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-white tracking-tight">Data & Storage</h3>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
-              Configure data retention and storage preferences.
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-800/60">
+          <h3 className="text-sm font-semibold text-white tracking-tight">Data & Storage</h3>
+          <p className="text-[11px] text-zinc-400 mt-0.5">
+            Configure data retention and storage preferences.
+          </p>
         </div>
 
         {/* Content Fields */}
@@ -84,9 +78,7 @@ export const DataStorageCard: React.FC = () => {
             </div>
 
             <div className="mt-2.5 flex items-center justify-between text-[11px] text-zinc-500">
-              <span className="flex items-center gap-1 font-mono">
-                <Cloud className="h-3 w-3 text-sky-400" /> 7.6 GB Available
-              </span>
+              <span className="font-mono">7.6 GB Available</span>
               <span className="font-mono">Quota resets in 14 days</span>
             </div>
           </div>

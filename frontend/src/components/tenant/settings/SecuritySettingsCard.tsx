@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Lock, ShieldCheck, Clock, ShieldAlert, FileText } from "lucide-react";
 
 export const SecuritySettingsCard: React.FC = () => {
   const [twoFactor, setTwoFactor] = useState(true);
@@ -13,32 +12,20 @@ export const SecuritySettingsCard: React.FC = () => {
     <div className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm h-full">
       <div>
         {/* Header */}
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-800/60">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
-            <Lock className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-white tracking-tight">Security Settings</h3>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
-              Configure authentication and security preferences.
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-800/60">
+          <h3 className="text-sm font-semibold text-white tracking-tight">Security Settings</h3>
+          <p className="text-[11px] text-zinc-400 mt-0.5">
+            Configure authentication and security preferences.
+          </p>
         </div>
 
         {/* Security Options List */}
         <div className="mt-4 space-y-4 text-xs">
           {/* Two-Factor Authentication (2FA) */}
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-sky-400 mt-0.5">
-                <ShieldCheck className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-white">Two-Factor Authentication (2FA)</h4>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Require 2FA for all tenant users.
-                </p>
-              </div>
+            <div>
+              <h4 className="font-semibold text-white">Two-Factor Authentication (2FA)</h4>
+              <p className="text-[11px] text-zinc-400 mt-0.5">Require 2FA for all tenant users.</p>
             </div>
 
             {/* Toggle Switch */}
@@ -59,16 +46,11 @@ export const SecuritySettingsCard: React.FC = () => {
 
           {/* Session Timeout */}
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-zinc-800/50">
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-sky-400 mt-0.5">
-                <Clock className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-white">Session Timeout</h4>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Automatically log out inactive users.
-                </p>
-              </div>
+            <div>
+              <h4 className="font-semibold text-white">Session Timeout</h4>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Automatically log out inactive users.
+              </p>
             </div>
 
             <select
@@ -86,16 +68,11 @@ export const SecuritySettingsCard: React.FC = () => {
           {/* IP Access Restrictions */}
           <div className="pt-3 border-t border-zinc-800/50">
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-2.5">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-sky-400 mt-0.5">
-                  <ShieldAlert className="h-3.5 w-3.5" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-white">IP Access Restrictions</h4>
-                  <p className="text-[11px] text-zinc-400 mt-0.5">
-                    Allow access only from specific IP ranges.
-                  </p>
-                </div>
+              <div>
+                <h4 className="font-semibold text-white">IP Access Restrictions</h4>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Allow access only from specific IP ranges.
+                </p>
               </div>
 
               {/* Toggle Switch */}
@@ -127,16 +104,11 @@ export const SecuritySettingsCard: React.FC = () => {
 
           {/* Audit Logging */}
           <div className="flex items-start justify-between gap-3 pt-3 border-t border-zinc-800/50">
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-sky-400 mt-0.5">
-                <FileText className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-white">Audit Logging</h4>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Log tenant activities for security and compliance.
-                </p>
-              </div>
+            <div>
+              <h4 className="font-semibold text-white">Audit Logging</h4>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Log tenant activities for security and compliance.
+              </p>
             </div>
 
             {/* Toggle Switch */}

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Link2, Shield, Webhook, Key, AlertTriangle } from "lucide-react";
 
 export const IntegrationsCard: React.FC = () => {
   const [siemConfigured, setSiemConfigured] = useState(false);
@@ -11,30 +10,20 @@ export const IntegrationsCard: React.FC = () => {
     <div className="flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm h-full">
       <div>
         {/* Header */}
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-800/60">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
-            <Link2 className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-white tracking-tight">Integrations</h3>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
-              Connect with external tools and services.
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-800/60">
+          <h3 className="text-sm font-semibold text-white tracking-tight">Integrations</h3>
+          <p className="text-[11px] text-zinc-400 mt-0.5">
+            Connect with external tools and services.
+          </p>
         </div>
 
         {/* Integrations List */}
         <div className="mt-4 space-y-3.5 text-xs">
           {/* SIEM Integration */}
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-sky-400 mt-0.5">
-                <Shield className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-white">SIEM Integration</h4>
-                <p className="text-[11px] text-zinc-400 mt-0.5">Send alerts to your SIEM system.</p>
-              </div>
+            <div>
+              <h4 className="font-semibold text-white">SIEM Integration</h4>
+              <p className="text-[11px] text-zinc-400 mt-0.5">Send alerts to your SIEM system.</p>
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
@@ -54,16 +43,11 @@ export const IntegrationsCard: React.FC = () => {
 
           {/* Webhook */}
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-zinc-800/50">
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-sky-400 mt-0.5">
-                <Webhook className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-white">Webhook</h4>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Receive real time event notifications.
-                </p>
-              </div>
+            <div>
+              <h4 className="font-semibold text-white">Webhook</h4>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Receive real time event notifications.
+              </p>
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
@@ -82,16 +66,11 @@ export const IntegrationsCard: React.FC = () => {
 
           {/* API Access */}
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-zinc-800/50">
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-sky-400 mt-0.5">
-                <Key className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-white">API Access</h4>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Programmatic access to tenant data.
-                </p>
-              </div>
+            <div>
+              <h4 className="font-semibold text-white">API Access</h4>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Programmatic access to tenant data.
+              </p>
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
@@ -112,16 +91,9 @@ export const IntegrationsCard: React.FC = () => {
 
       {/* Danger Zone */}
       <div className="mt-5 rounded-xl border border-rose-500/30 bg-rose-500/[0.04] p-3.5 space-y-2.5">
-        <div className="flex items-start gap-2.5">
-          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20">
-            <AlertTriangle className="h-3.5 w-3.5" />
-          </div>
-          <div>
-            <h4 className="text-xs font-semibold text-rose-400">Danger Zone</h4>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
-              Irreversible actions for your tenant.
-            </p>
-          </div>
+        <div>
+          <h4 className="text-xs font-semibold text-rose-400">Danger Zone</h4>
+          <p className="text-[11px] text-zinc-400 mt-0.5">Irreversible actions for your tenant.</p>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-rose-500/20">
