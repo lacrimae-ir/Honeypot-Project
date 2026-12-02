@@ -48,10 +48,10 @@ export const TenantReportsByCategory: React.FC = () => {
         </div>
 
         {/* Content: Donut + Legend */}
-        <div className="mt-4 flex flex-col sm:flex-row items-center gap-6 justify-between">
+        <div className="mt-4 flex flex-col sm:flex-row items-center gap-3.5 xl:gap-5 justify-between min-w-0">
           {/* SVG Donut */}
-          <div className="relative shrink-0 flex items-center justify-center">
-            <svg width={size} height={size} className="transform -rotate-90">
+          <div className="relative shrink-0 flex items-center justify-center w-32 h-32 xl:w-36 xl:h-36">
+            <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-full transform -rotate-90">
               {/* Background ring */}
               <circle
                 cx={size / 2}
@@ -86,18 +86,18 @@ export const TenantReportsByCategory: React.FC = () => {
             </svg>
 
             {/* Donut Center Metrics */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-              <span className="text-2xl font-bold font-mono text-white tracking-tight leading-none">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
+              <span className="text-xl xl:text-2xl font-bold font-mono text-white tracking-tight leading-none">
                 {totalReports}
               </span>
-              <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium mt-1">
+              <span className="text-[9px] text-zinc-400 uppercase tracking-wider font-medium mt-1">
                 Total Reports
               </span>
             </div>
           </div>
 
           {/* Breakdown Legend */}
-          <div className="w-full flex-1 space-y-1.5">
+          <div className="w-full min-w-0 flex-1 space-y-1.5">
             {categories.map((cat) => {
               const isHovered = hoveredCategory === cat.id;
               const isDimmed = hoveredCategory !== null && !isHovered;
@@ -107,20 +107,20 @@ export const TenantReportsByCategory: React.FC = () => {
                   key={cat.id}
                   onMouseEnter={() => setHoveredCategory(cat.id)}
                   onMouseLeave={() => setHoveredCategory(null)}
-                  className={`flex items-center justify-between text-xs px-2 py-1 rounded-md transition-all cursor-pointer ${
-                    isHovered ? "bg-zinc-800/50 scale-[1.02]" : "hover:bg-zinc-800/20"
+                  className={`flex items-center justify-between gap-2 text-[11px] px-1.5 py-1 rounded-md transition-colors cursor-pointer min-w-0 ${
+                    isHovered ? "bg-zinc-800/50" : "hover:bg-zinc-800/20"
                   } ${isDimmed ? "opacity-35" : "opacity-100"}`}
                 >
-                  <div className="flex items-center gap-2 truncate pr-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className="h-2.5 w-2.5 rounded-full shrink-0"
+                      className="h-2 w-2 rounded-full shrink-0"
                       style={{ backgroundColor: cat.color }}
                     />
                     <span className="text-zinc-300 font-medium truncate">{cat.name}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 font-mono text-zinc-400 shrink-0">
+                  <div className="flex items-center gap-1 font-mono text-zinc-400 shrink-0">
                     <span className="text-white font-semibold">{cat.count}</span>
-                    <span className="text-[11px] text-zinc-500">({cat.percentage}%)</span>
+                    <span className="text-[10.5px] text-zinc-500">({cat.percentage}%)</span>
                   </div>
                 </div>
               );
