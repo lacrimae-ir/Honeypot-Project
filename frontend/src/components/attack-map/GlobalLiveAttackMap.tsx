@@ -28,7 +28,7 @@ export const GlobalLiveAttackMap: React.FC = () => {
       {/* Header */}
       <div className="flex items-start justify-between pb-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400">
             <Shield className="h-4.5 w-4.5" />
           </div>
           <div>

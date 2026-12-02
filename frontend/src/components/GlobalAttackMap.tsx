@@ -76,9 +76,9 @@ export const GlobalAttackMap: React.FC = () => {
               onMouseLeave={() => setHoveredContinent(null)}
               className={`rounded-lg border px-3 py-2 transition-all cursor-pointer ${
                 isSelected
-                  ? "border-rose-500/50 bg-rose-950/15"
+                  ? "border-sky-500/60 bg-sky-950/20"
                   : isHighest
-                    ? "border-rose-900/50 bg-rose-950/20"
+                    ? "border-sky-800/60 bg-sky-950/20"
                     : "border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-800/40"
               }`}
             >
@@ -87,7 +87,7 @@ export const GlobalAttackMap: React.FC = () => {
                   {continent.name}
                 </span>
                 {isHighest && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-rose-500" title="Peak Region" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-sky-400" title="Peak Region" />
                 )}
               </div>
               <div className="mt-1 font-mono text-xs font-semibold text-white">
@@ -101,7 +101,7 @@ export const GlobalAttackMap: React.FC = () => {
       {/* Legend Note */}
       <div className="mt-2.5 flex items-center justify-between text-[11px] text-zinc-500">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-full bg-rose-500" />
+          <span className="inline-block h-2 w-2 rounded-full bg-sky-400" />
           Thermal blooms & arcs indicate live attack trajectories
         </span>
         <span className="font-mono">Telemetry Nodes: Global Sensors Active</span>

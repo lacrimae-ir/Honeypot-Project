@@ -108,12 +108,12 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
           <span className="relative flex h-2 w-2">
             <span
               className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                hitCount > 0 ? "bg-rose-500 animate-ping" : "bg-rose-500/60"
+                hitCount > 0 ? "bg-sky-400 animate-ping" : "bg-sky-500/60"
               }`}
             />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-400" />
           </span>
-          <span className="font-semibold text-rose-400">Live</span>
+          <span className="font-semibold text-sky-400">Live</span>
           <span className="text-zinc-300 font-medium">
             {reportingSensorsCount} sensors reporting
           </span>
@@ -128,19 +128,19 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
           style={{ transform: `scale(${zoomLevel})` }}
         >
           <defs>
-            {/* Crimson/Rose Thermal Bloom */}
-            <radialGradient id="threatCrimsonBloom" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#fb7185" stopOpacity="0.85" />
-              <stop offset="35%" stopColor="#e11d48" stopOpacity="0.45" />
-              <stop offset="70%" stopColor="#be123c" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#881337" stopOpacity="0" />
+            {/* Cyan/Sky Blue Thermal Bloom */}
+            <radialGradient id="threatBlueBloom" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
+              <stop offset="35%" stopColor="#0284c7" stopOpacity="0.45" />
+              <stop offset="70%" stopColor="#0369a1" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#0c4a6e" stopOpacity="0" />
             </radialGradient>
 
             {/* Softer Origin Bloom */}
             <radialGradient id="threatOriginBloom" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.7" />
-              <stop offset="45%" stopColor="#e11d48" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#9f1239" stopOpacity="0" />
+              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.7" />
+              <stop offset="45%" stopColor="#0284c7" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#075985" stopOpacity="0" />
             </radialGradient>
 
             {/* Comet Particle Glow */}
@@ -156,7 +156,7 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
           {/* 1. Dot-Matrix World Landmasses */}
           <path d={WORLD_DOT_MATRIX_PATH} fill="#2d333f" />
 
-          {/* 2. Crimson Heat Blooms over Active Attack Origins */}
+          {/* 2. Blue Heat Blooms over Active Attack Origins */}
           {activeOrigins.map((orig) => {
             const r = Math.min(48, 22 + orig.count * 5);
             return (
@@ -171,7 +171,7 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
             );
           })}
 
-          {/* 3. Crimson Heat Blooms over Active Target Sensors */}
+          {/* 3. Blue Heat Blooms over Active Target Sensors */}
           {sensorList.map((sensor) => {
             const stats = nodeStats[sensor.nodeId];
             const hits = stats?.eventsCount || 0;
@@ -183,7 +183,7 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
                 cx={sensor.x}
                 cy={sensor.y}
                 r={r}
-                fill="url(#threatCrimsonBloom)"
+                fill="url(#threatBlueBloom)"
                 className="transition-all duration-500"
               />
             );
@@ -197,11 +197,11 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
                 cy={orig.y}
                 r={4.5}
                 fill="none"
-                stroke="#fb7185"
+                stroke="#38bdf8"
                 strokeWidth="1.2"
                 strokeOpacity="0.75"
               />
-              <circle cx={orig.x} cy={orig.y} r={1.8} fill="#fda4af" />
+              <circle cx={orig.x} cy={orig.y} r={1.8} fill="#bae6fd" />
             </g>
           ))}
 
@@ -212,22 +212,22 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
               <path
                 d={arc.pathD}
                 fill="none"
-                stroke="#f43f5e"
+                stroke="#0ea5e9"
                 strokeWidth="2.2"
-                strokeOpacity="0.22"
+                strokeOpacity="0.24"
                 strokeLinecap="round"
               />
               {/* Crisp core trajectory line */}
               <path
                 d={arc.pathD}
                 fill="none"
-                stroke="#fb7185"
+                stroke="#38bdf8"
                 strokeWidth="1.15"
-                strokeOpacity="0.7"
+                strokeOpacity="0.75"
                 strokeLinecap="round"
               />
               {/* Moving bright particle along arc */}
-              <circle r="2.4" fill="#fff1f2" filter="url(#particleGlow)">
+              <circle r="2.4" fill="#e0f2fe" filter="url(#particleGlow)">
                 <animateMotion
                   dur={`${arc.durationSec}s`}
                   begin={`${arc.delaySec}s`}
@@ -269,9 +269,9 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
                     cy={sensor.y}
                     r={isHovered ? 11 : 8}
                     fill="none"
-                    stroke="#fb7185"
+                    stroke="#38bdf8"
                     strokeWidth="1.2"
-                    strokeOpacity="0.7"
+                    strokeOpacity="0.75"
                     className="transition-all duration-200"
                   />
                 )}
@@ -281,9 +281,9 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
                   cx={sensor.x}
                   cy={sensor.y}
                   r={isActive ? 4.8 : 4}
-                  fill={isActive ? "#f43f5e" : "#181c26"}
+                  fill={isActive ? "#0ea5e9" : "#181c26"}
                   fillOpacity={isActive ? 0.25 : 0.8}
-                  stroke={isActive ? "#fda4af" : isHovered ? "#94a3b8" : "#475569"}
+                  stroke={isActive ? "#7dd3fc" : isHovered ? "#94a3b8" : "#475569"}
                   strokeWidth={isHovered ? "1.6" : "1.2"}
                 />
 
@@ -292,7 +292,7 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
                   cx={sensor.x}
                   cy={sensor.y}
                   r={isActive ? 2.4 : 1.7}
-                  fill={isActive ? "#fff1f2" : "#64748b"}
+                  fill={isActive ? "#e0f2fe" : "#64748b"}
                 />
 
                 {/* City / Sensor label matching threat.gg typography */}
@@ -319,7 +319,7 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
       {hoveredNode && (
         <div className="hidden sm:block absolute top-14 right-5 z-30 rounded-lg border border-zinc-700/80 bg-[#12151e]/95 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
           <div className="flex items-center gap-1.5 font-semibold text-white">
-            <ShieldCheck className="h-3.5 w-3.5 text-rose-400" />
+            <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
             <span>{hoveredNode.label}</span>
             <span className="text-[10px] font-mono text-zinc-400">({hoveredNode.nodeId})</span>
           </div>
@@ -327,7 +327,7 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
             <span className="text-zinc-400">
               Service: <span className="text-zinc-200">{hoveredNode.service}</span>
             </span>
-            <span className="text-rose-400 font-semibold">
+            <span className="text-sky-400 font-semibold">
               {hoveredNodeStats?.eventsCount || 0} hits
             </span>
           </div>
