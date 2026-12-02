@@ -19,6 +19,7 @@ interface ThreatMapCanvasProps {
   zoomLevel?: number;
   activeProtocolFilter?: string | null;
   containerHeightClass?: string;
+  compact?: boolean;
 }
 
 export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
@@ -27,6 +28,7 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
   zoomLevel = 1,
   activeProtocolFilter = null,
   containerHeightClass = "min-h-[370px] sm:min-h-[410px]",
+  compact = false,
 }) => {
   const [hoveredSensorId, setHoveredSensorId] = useState<string | null>(null);
 
@@ -93,18 +95,38 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
       />
 
       {/* Top-Left HUD: Attacks in the last minute */}
-      <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-20 pointer-events-none">
-        <div className="text-[11px] sm:text-xs font-medium text-zinc-400 tracking-wide">
+      <div
+        className={`absolute z-20 pointer-events-none ${
+          compact ? "top-3 left-3.5" : "top-4 left-4 sm:top-5 sm:left-5"
+        }`}
+      >
+        <div
+          className={`font-medium text-zinc-400 tracking-wide ${
+            compact ? "text-[10px] sm:text-[11px]" : "text-[11px] sm:text-xs"
+          }`}
+        >
           Attacks in the last minute
         </div>
-        <div className="mt-0.5 text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-mono leading-none">
+        <div
+          className={`mt-0.5 font-extrabold text-white tracking-tight font-mono leading-none ${
+            compact ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"
+          }`}
+        >
           {hitCount.toLocaleString()}
         </div>
       </div>
 
       {/* Top-Right HUD: Live & Sensors Reporting Pill */}
-      <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20">
-        <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800/90 bg-[#12151d]/90 px-3 py-1.5 text-[11px] sm:text-xs shadow-lg backdrop-blur-md">
+      <div
+        className={`absolute z-20 ${compact ? "top-3 right-3.5" : "top-4 right-4 sm:top-5 sm:right-5"}`}
+      >
+        <div
+          className={`inline-flex items-center gap-2 rounded-full border border-zinc-800/90 bg-[#12151d]/90 shadow-lg backdrop-blur-md ${
+            compact
+              ? "px-2.5 py-1 text-[10px] sm:text-[11px]"
+              : "px-3 py-1.5 text-[11px] sm:text-xs"
+          }`}
+        >
           <span className="relative flex h-2 w-2">
             <span
               className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${
@@ -121,10 +143,16 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
       </div>
 
       {/* Main Dotted World Map SVG */}
-      <div className="relative flex-1 w-full flex items-center justify-center pt-10 pb-14 sm:pt-8 sm:pb-10 px-2">
+      <div
+        className={`relative flex-1 w-full flex items-center justify-center px-2 ${
+          compact ? "pt-9 pb-14 sm:pt-8 sm:pb-12" : "pt-10 pb-14 sm:pt-8 sm:pb-10"
+        }`}
+      >
         <svg
           viewBox={`0 0 ${WORLD_MAP_WIDTH} ${WORLD_MAP_HEIGHT}`}
-          className="w-full h-auto max-h-[380px] transition-transform duration-300 ease-out overflow-visible"
+          className={`w-full h-auto transition-transform duration-300 ease-out overflow-visible ${
+            compact ? "max-h-[250px]" : "max-h-[380px]"
+          }`}
           style={{ transform: `scale(${zoomLevel})` }}
         >
           <defs>
@@ -335,11 +363,21 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
       )}
 
       {/* Bottom-Left HUD: Busiest right now & Latest catch */}
-      <div className="absolute bottom-3.5 left-4 sm:bottom-4.5 sm:left-5 z-20 pointer-events-none max-w-[90%]">
+      <div
+        className={`absolute z-20 pointer-events-none max-w-[92%] ${
+          compact ? "bottom-2.5 left-3.5" : "bottom-3.5 left-4 sm:bottom-4.5 sm:left-5"
+        }`}
+      >
         {/* Busiest right now */}
         <div>
-          <div className="text-[11px] font-medium text-zinc-400">Busiest right now</div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs">
+          <div className={`font-medium text-zinc-400 ${compact ? "text-[10px]" : "text-[11px]"}`}>
+            Busiest right now
+          </div>
+          <div
+            className={`mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 ${
+              compact ? "text-[11px]" : "text-xs"
+            }`}
+          >
             {busiestServices.map((svc) => (
               <div key={svc.name} className="inline-flex items-center gap-1.5">
                 <span
@@ -354,9 +392,15 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
         </div>
 
         {/* Latest catch */}
-        <div className="mt-2.5">
-          <div className="text-[11px] font-medium text-zinc-400">Latest catch</div>
-          <div className="mt-0.5 text-xs sm:text-[13px] text-zinc-300 truncate">
+        <div className={compact ? "mt-1.5" : "mt-2.5"}>
+          <div className={`font-medium text-zinc-400 ${compact ? "text-[10px]" : "text-[11px]"}`}>
+            Latest catch
+          </div>
+          <div
+            className={`mt-0.5 text-zinc-300 truncate ${
+              compact ? "text-[11px]" : "text-xs sm:text-[13px]"
+            }`}
+          >
             {latestAlert && latestSensor ? (
               <>
                 <span className="font-semibold text-white">{latestAlert.service}</span>
@@ -366,7 +410,7 @@ export const ThreatMapCanvas: React.FC<ThreatMapCanvasProps> = ({
                 <span className="font-semibold text-white">{latestSensor.label}</span>
               </>
             ) : (
-              <span className="text-zinc-500 font-mono text-[11px]">
+              <span className="text-zinc-500 font-mono text-[10.5px]">
                 Awaiting live attack telemetry from honeypot sensors...
               </span>
             )}
