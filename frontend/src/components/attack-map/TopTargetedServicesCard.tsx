@@ -8,16 +8,16 @@ export const TopTargetedServicesCard: React.FC = () => {
   const { snapshot, hitCount } = useTelemetry();
 
   const servicesConfig = [
-    { service: "SSH", port: "22", key: "ssh", barColor: "#38bdf8" },
-    { service: "HTTP", port: "80", key: "http", barColor: "#0284c7" },
-    { service: "HTTPS", port: "443", key: "https", barColor: "#06b6d4" },
-    { service: "RDP", port: "3389", key: "rdp", barColor: "#f43f5e" },
-    { service: "FTP", port: "21", key: "ftp", barColor: "#f59e0b" },
-    { service: "Telnet", port: "23", key: "telnet", barColor: "#10b981" },
+    { service: "SSH", port: "22", portKey: "SSH (22)", barColor: "#38bdf8" },
+    { service: "HTTP", port: "80", portKey: "HTTP (80)", barColor: "#0284c7" },
+    { service: "HTTPS", port: "443", portKey: "HTTPS (443)", barColor: "#06b6d4" },
+    { service: "RDP", port: "3389", portKey: "RDP (3389)", barColor: "#f43f5e" },
+    { service: "FTP", port: "21", portKey: "FTP (21)", barColor: "#f59e0b" },
+    { service: "Telnet", port: "23", portKey: "Telnet (23)", barColor: "#10b981" },
   ];
 
   const items = servicesConfig.map((cfg) => {
-    const attacks = snapshot?.serviceHits?.[cfg.key] ?? 0;
+    const attacks = snapshot?.targetedPortHits?.[cfg.portKey] ?? 0;
     const percentage = hitCount > 0 ? Math.round((attacks / hitCount) * 100) : 0;
     return {
       service: cfg.service,
