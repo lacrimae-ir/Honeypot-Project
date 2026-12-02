@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CloudDownload, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { SubmitDownloadRequestModal } from "./SubmitDownloadRequestModal";
 
 interface TenantDownloadBannerProps {
@@ -28,11 +28,6 @@ export const TenantDownloadBanner: React.FC<TenantDownloadBannerProps> = ({
       <div className="rounded-xl border border-zinc-700/80 bg-[#0e1320] p-6 shadow-sm flex flex-col items-center justify-center text-center h-full relative overflow-hidden">
         {/* Background Subtle Gradient Glow */}
         <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-sky-500/10 blur-2xl pointer-events-none" />
-
-        {/* Center Icon & Content */}
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-500/30 bg-sky-950/40 text-sky-400 mb-3.5 shadow-[0_0_20px_rgba(56,189,248,0.2)]">
-          <CloudDownload className="h-6 w-6" />
-        </div>
 
         <h3 className="text-base font-bold text-white tracking-tight">
           Need to Download More Data?

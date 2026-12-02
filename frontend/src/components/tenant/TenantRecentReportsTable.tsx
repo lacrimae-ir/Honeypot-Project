@@ -1,15 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  FileText,
-  Download,
-  MoreVertical,
-  ChevronDown,
-  ArrowRight,
-  Check,
-  FileCheck,
-} from "lucide-react";
+import { Download, MoreVertical, ChevronDown, ArrowRight, Check, FileCheck } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import { TenantReportRow } from "../../types/tenant";
 
@@ -183,9 +175,6 @@ ${report.description}
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-zinc-500 font-mono text-xs">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
-                        <FileText className="h-5 w-5 animate-pulse" />
-                      </div>
                       <span className="text-zinc-300 font-medium mt-1">
                         Awaiting Telemetry Ingestion
                       </span>

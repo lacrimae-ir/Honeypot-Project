@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Users, Calendar, ChevronDown, CheckCircle2 } from "lucide-react";
+import { Calendar, ChevronDown, CheckCircle2 } from "lucide-react";
 
 interface TenantHeaderProps {
   timeRange: string;
@@ -12,19 +12,13 @@ export const TenantHeader: React.FC<TenantHeaderProps> = ({ timeRange, onTimeRan
   return (
     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-1">
       {/* Title & Description */}
-      <div className="flex items-start gap-3.5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-950/40 shadow-inner mt-0.5">
-          <Users className="h-5 w-5 text-sky-400" />
-        </div>
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-            Honeypot Data Contributor
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-            Manage your contributed honeypot data, view statistics, and handle data download
-            requests.
-          </p>
-        </div>
+      <div>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          Honeypot Data Contributor
+        </h1>
+        <p className="mt-1 text-xs sm:text-sm text-zinc-400">
+          Manage your contributed honeypot data, view statistics, and handle data download requests.
+        </p>
       </div>
 
       {/* Right Controls: Tenant Info Card & Date Range */}

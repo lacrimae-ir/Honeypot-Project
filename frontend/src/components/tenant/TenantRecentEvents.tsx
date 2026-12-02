@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, ShieldAlert } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 export const TenantRecentEvents: React.FC = () => {
@@ -55,13 +55,10 @@ export const TenantRecentEvents: React.FC = () => {
             {alerts.length === 0 ? (
               <tr>
                 <td colSpan={4} className="py-10 text-center text-zinc-500 font-mono text-xs">
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <ShieldAlert className="h-5 w-5 text-zinc-600 animate-pulse" />
-                    <span>
-                      No attack attempts captured yet. Trigger Attack Simulator to stream live
-                      telemetry.
-                    </span>
-                  </div>
+                  <span>
+                    No attack attempts captured yet. Trigger Attack Simulator to stream live
+                    telemetry.
+                  </span>
                 </td>
               </tr>
             ) : (

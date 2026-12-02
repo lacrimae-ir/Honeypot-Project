@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Flame } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 export const GlobalThreatHeatmap: React.FC = () => {
@@ -25,10 +24,7 @@ export const GlobalThreatHeatmap: React.FC = () => {
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-zinc-800/80">
-        <div className="flex items-center gap-2">
-          <Flame className="h-4 w-4 text-rose-400" />
-          <h3 className="text-xs font-semibold text-white tracking-tight">Heatmap</h3>
-        </div>
+        <h3 className="text-xs font-semibold text-white tracking-tight">Heatmap</h3>
         {hitCount > 0 ? (
           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse">
             Active

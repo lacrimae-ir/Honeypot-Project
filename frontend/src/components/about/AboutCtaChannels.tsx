@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, ArrowUpRight, FileText, Mail, Code2, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { ABOUT_CHANNELS } from "../../data/aboutData";
 
 export const AboutCtaChannels: React.FC = () => {
@@ -11,19 +11,6 @@ export const AboutCtaChannels: React.FC = () => {
     setContactClicked(true);
     window.location.href = "mailto:info@honeypot.org?subject=Global%20Honeypot%20Network%20Inquiry";
     setTimeout(() => setContactClicked(false), 2500);
-  };
-
-  const getChannelIcon = (type: string) => {
-    switch (type) {
-      case "github":
-        return <Code2 className="h-4 w-4 text-sky-400" />;
-      case "docs":
-        return <FileText className="h-4 w-4 text-sky-400" />;
-      case "email":
-        return <Mail className="h-4 w-4 text-sky-400" />;
-      default:
-        return <FileText className="h-4 w-4 text-sky-400" />;
-    }
   };
 
   return (
@@ -71,14 +58,9 @@ export const AboutCtaChannels: React.FC = () => {
               rel="noopener noreferrer"
               className="group flex items-center justify-between p-3.5 sm:px-5 hover:bg-zinc-800/30 transition-colors"
             >
-              <div className="flex items-center gap-3">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-800/80 border border-zinc-700/60 text-zinc-300 group-hover:text-sky-400 transition-colors">
-                  {getChannelIcon(ch.icon)}
-                </div>
-                <span className="text-xs font-semibold text-zinc-200 group-hover:text-white transition-colors">
-                  {ch.name}
-                </span>
-              </div>
+              <span className="text-xs font-semibold text-zinc-200 group-hover:text-white transition-colors">
+                {ch.name}
+              </span>
 
               <div className="flex items-center gap-2 text-xs">
                 <span className="font-mono text-zinc-400 text-[11px] group-hover:text-zinc-300 transition-colors">

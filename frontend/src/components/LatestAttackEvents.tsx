@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight, Play, Pause, Terminal } from "lucide-react";
+import { ArrowUpRight, Play, Pause } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import { AttackEvent } from "../types/honeypot";
 
@@ -69,9 +69,6 @@ export const LatestAttackEvents: React.FC = () => {
         {/* Attack Events List (Live or Empty Baseline) */}
         {displayEvents.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-center border-t border-zinc-800/70">
-            <div className="h-9 w-9 rounded-full bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 mb-2">
-              <Terminal className="h-4 w-4" />
-            </div>
             <p className="text-xs font-medium text-zinc-300">Awaiting live attack traffic</p>
             <p className="text-[11px] text-zinc-500 mt-0.5">
               Trigger hits from the Attack Simulator HUD to capture real-time telemetry
@@ -131,10 +128,7 @@ export const LatestAttackEvents: React.FC = () => {
 
       {/* Footer Info */}
       <div className="mt-auto pt-3 border-t border-zinc-800/70 flex items-center justify-between text-[11px] text-zinc-500">
-        <span className="flex items-center gap-1.5">
-          <Terminal className="h-3 w-3 text-zinc-500" />
-          Auto-triaged by CTI Classifier
-        </span>
+        <span>Auto-triaged by CTI Classifier</span>
       </div>
     </div>
   );

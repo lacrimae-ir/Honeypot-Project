@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUpRight, ShieldAlert } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import { ThreatMapCanvas } from "./common/ThreatMapCanvas";
 
@@ -42,7 +42,7 @@ export const GlobalAttackMap: React.FC = () => {
               Global Cyber Attacks
             </h2>
             <span className="inline-flex items-center rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium text-rose-400 border border-rose-500/20">
-              <ShieldAlert className="mr-1 h-2.5 w-2.5" /> Live Hotspots
+              Live Hotspots
             </span>
           </div>
           <p className="mt-0.5 text-xs text-zinc-400">

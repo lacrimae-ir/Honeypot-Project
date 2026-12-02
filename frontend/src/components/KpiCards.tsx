@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight, TrendingUp } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import { KpiMetric } from "../types/honeypot";
 
@@ -49,9 +49,6 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ metrics }) => {
                       +{hitCount} Live
                     </span>
                   )}
-                  <span className="text-zinc-600 group-hover:text-zinc-500 transition-colors">
-                    <TrendingUp className="h-4 w-4" />
-                  </span>
                 </div>
               </div>
 

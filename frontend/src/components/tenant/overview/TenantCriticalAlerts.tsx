@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ShieldAlert, Check, Search, Zap, Radio } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface FallbackAlert {
@@ -94,29 +94,26 @@ export const TenantCriticalAlerts: React.FC = () => {
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
       {/* Header with Search Input & Live Indicators */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-800/60">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-rose-400" />
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-white tracking-tight">
-                Live Threat Interceptions & Alerts
-              </h3>
-              {hitCount > 0 ? (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                  <Radio className="h-2.5 w-2.5 animate-pulse text-sky-400" />
-                  {hitCount} hits recorded
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Live Ingest Active
-                </span>
-              )}
-            </div>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
-              High-priority events captured across active sensor nodes
-            </p>
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-white tracking-tight">
+              Live Threat Interceptions & Alerts
+            </h3>
+            {hitCount > 0 ? (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                <span className="h-1.5 w-1.5 rounded-full bg-sky-400 animate-pulse" />
+                {hitCount} hits recorded
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live Ingest Active
+              </span>
+            )}
           </div>
+          <p className="text-[11px] text-zinc-400 mt-0.5">
+            High-priority events captured across active sensor nodes
+          </p>
         </div>
 
         {/* Right Action: Search filter + Quick Test Hit Button */}
@@ -139,8 +136,7 @@ export const TenantCriticalAlerts: React.FC = () => {
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-mono font-medium transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
             title="Inject 1 Simulated Attack Hit"
           >
-            <Zap className="h-3 w-3 text-sky-400" />
-            <span className="hidden sm:inline">Hit</span>
+            <span>Hit</span>
           </button>
         </div>
       </div>

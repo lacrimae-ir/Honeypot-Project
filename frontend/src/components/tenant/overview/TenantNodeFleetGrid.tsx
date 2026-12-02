@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Server, ShieldCheck } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface FleetNode {
@@ -102,16 +101,13 @@ export const TenantNodeFleetGrid: React.FC = () => {
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-zinc-800/60">
-        <div className="flex items-center gap-2">
-          <Server className="h-4 w-4 text-sky-400" />
-          <div>
-            <h3 className="text-sm font-semibold text-white tracking-tight">
-              Deployed Sensor Node Fleet
-            </h3>
-            <p className="text-[11px] text-zinc-400 mt-0.5">
-              Live status and operational health of your 6 primary decoy sensors
-            </p>
-          </div>
+        <div>
+          <h3 className="text-sm font-semibold text-white tracking-tight">
+            Deployed Sensor Node Fleet
+          </h3>
+          <p className="text-[11px] text-zinc-400 mt-0.5">
+            Live status and operational health of your 6 primary decoy sensors
+          </p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -207,10 +203,7 @@ export const TenantNodeFleetGrid: React.FC = () => {
 
       {/* Footer Info */}
       <div className="pt-2 border-t border-zinc-800/60 flex items-center justify-between text-[11px] text-zinc-400">
-        <span className="flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
-          <span>Distributed across 6 global hosting regions</span>
-        </span>
+        <span>Distributed across 6 global hosting regions</span>
         <span className="font-mono text-zinc-500">Auto-failover enabled</span>
       </div>
     </div>

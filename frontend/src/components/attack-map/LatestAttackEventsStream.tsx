@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ShieldAlert, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import { LIVE_ATTACK_EVENTS } from "../../data/attackMapData";
 
@@ -35,7 +35,6 @@ export const LatestAttackEventsStream: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-zinc-800/80">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="h-4.5 w-4.5 text-rose-400" />
           <h2 className="text-base font-semibold text-white tracking-tight">
             Latest Attack Events
           </h2>
@@ -101,9 +100,8 @@ export const LatestAttackEventsStream: React.FC = () => {
                     </span>
                   </td>
 
-                  {/* Country with flag */}
+                  {/* Country */}
                   <td className="py-2.5 pr-1 font-sans text-right sm:text-left whitespace-nowrap">
-                    <span className="mr-1.5">{ev.flag}</span>
                     <span className="text-zinc-300">{ev.country}</span>
                   </td>
                 </tr>

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Globe } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface HeatmapRegionRow {
@@ -99,10 +98,7 @@ export const ServiceHeatmapCard: React.FC = () => {
               <tr key={row.region} className="group hover:bg-zinc-800/20">
                 {/* Region Label */}
                 <td className="py-1.5 pr-2 whitespace-nowrap text-[11px] font-medium text-zinc-300">
-                  <div className="flex items-center gap-1.5">
-                    <Globe className="h-3 w-3 text-zinc-500" />
-                    <span>{row.region}</span>
-                  </div>
+                  <span>{row.region}</span>
                 </td>
 
                 {/* Intensity Cells */}

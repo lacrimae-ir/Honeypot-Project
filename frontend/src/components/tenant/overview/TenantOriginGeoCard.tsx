@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Globe2 } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface FallbackCountry {
@@ -30,12 +29,9 @@ export const TenantOriginGeoCard: React.FC = () => {
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-zinc-800/60">
-        <div className="flex items-center gap-2">
-          <Globe2 className="h-4 w-4 text-sky-400" />
-          <h3 className="text-sm font-semibold text-white tracking-tight">
-            Top Attacker Origins (Geographic)
-          </h3>
-        </div>
+        <h3 className="text-sm font-semibold text-white tracking-tight">
+          Top Attacker Origins (Geographic)
+        </h3>
         <div className="flex items-center gap-2 font-mono text-[10px]">
           {hitCount > 0 && (
             <span className="text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20">

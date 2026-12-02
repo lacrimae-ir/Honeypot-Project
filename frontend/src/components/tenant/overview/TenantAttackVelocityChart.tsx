@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { TrendingUp, ShieldCheck, Zap } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface DataPoint {
@@ -75,7 +74,6 @@ export const TenantAttackVelocityChart: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-sky-400" />
             <h3 className="text-sm font-semibold text-white tracking-tight">
               Threat Ingress Velocity & Trajectory
             </h3>
@@ -132,7 +130,6 @@ export const TenantAttackVelocityChart: React.FC = () => {
           {/* Active tooltip badge */}
           <div className="hidden sm:block rounded-lg border border-sky-500/40 bg-sky-950/40 px-2.5 py-1 text-right">
             <div className="text-[9px] font-mono text-sky-400 uppercase flex items-center justify-end gap-1">
-              {activePoint.isLive && <Zap className="h-2.5 w-2.5 text-emerald-400" />}
               {activePoint.date}
             </div>
             <div className="font-mono text-xs font-bold text-white">
@@ -241,13 +238,10 @@ export const TenantAttackVelocityChart: React.FC = () => {
 
       {/* Footer Info Strip */}
       <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-zinc-800/60 font-mono">
-        <span className="flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          <span>
-            {hitCount > 0
-              ? `Live stream reacting · Intercepted ${lastAttack?.service || "traffic"} on ${lastAttack?.targetNode || "sensors"}`
-              : "Automated anomaly threshold: Normal"}
-          </span>
+        <span>
+          {hitCount > 0
+            ? `Live stream reacting · Intercepted ${lastAttack?.service || "traffic"} on ${lastAttack?.targetNode || "sensors"}`
+            : "Automated anomaly threshold: Normal"}
         </span>
         <span className="text-zinc-500">
           Peak attack surge: <strong className="text-sky-400">Oct 24 (+112%)</strong>

@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Terminal, Globe } from "lucide-react";
 
 export const AboutFooter: React.FC = () => {
   return (
@@ -27,21 +26,6 @@ export const AboutFooter: React.FC = () => {
           <a href="mailto:info@honeypot.org" className="hover:text-zinc-200 transition-colors">
             Contact
           </a>
-
-          <div className="flex items-center gap-2 border-l border-zinc-800 pl-3 text-zinc-500">
-            <span
-              title="Terminal View"
-              className="p-1 hover:text-zinc-300 transition-colors cursor-pointer"
-            >
-              <Terminal className="h-3.5 w-3.5" />
-            </span>
-            <span
-              title="Global Language"
-              className="p-1 hover:text-zinc-300 transition-colors cursor-pointer"
-            >
-              <Globe className="h-3.5 w-3.5" />
-            </span>
-          </div>
         </div>
       </div>
 

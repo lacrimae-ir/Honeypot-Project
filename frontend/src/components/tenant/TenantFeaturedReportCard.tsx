@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Download, Calendar, HardDrive, FileText, Shield, CheckCircle2 } from "lucide-react";
+import { Download, CheckCircle2 } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 export const TenantFeaturedReportCard: React.FC = () => {
@@ -96,7 +96,7 @@ Global Honeypot Project - Automated Threat Intelligence Engine
           <div className="absolute -top-6 -right-6 w-20 h-20 bg-sky-500/20 rounded-full blur-xl pointer-events-none" />
 
           <div className="relative z-10 flex items-center justify-between">
-            <Shield className="h-3.5 w-3.5 text-sky-400" />
+            <span className="text-[8px] font-mono text-sky-400 font-semibold">THREAT INTEL</span>
             <span className="text-[8px] font-mono text-zinc-400">
               {hitCount > 0 ? `+${hitCount} HITS` : "0 HITS"}
             </span>
@@ -134,19 +134,12 @@ Global Honeypot Project - Automated Threat Intelligence Engine
           </div>
 
           {/* Metadata Chips */}
-          <div className="flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-zinc-800/70 text-[10.5px] text-zinc-400 font-mono">
-            <div className="flex items-center gap-1">
-              <Calendar className="h-3 w-3 text-zinc-400" />
-              <span>{reportDate}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <HardDrive className="h-3 w-3 text-zinc-400" />
-              <span>{reportSize}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <FileText className="h-3 w-3 text-rose-400" />
-              <span className="text-rose-300 font-semibold">{reportFormat}</span>
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5 mt-2 pt-2 border-t border-zinc-800/70 text-[10.5px] text-zinc-400 font-mono">
+            <span>{reportDate}</span>
+            <span className="text-zinc-600">&bull;</span>
+            <span>{reportSize}</span>
+            <span className="text-zinc-600">&bull;</span>
+            <span className="text-rose-300 font-semibold">{reportFormat}</span>
           </div>
         </div>
       </div>

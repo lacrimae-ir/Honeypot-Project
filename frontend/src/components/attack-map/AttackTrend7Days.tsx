@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { TrendingUp } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface TrendPoint {
@@ -69,12 +68,9 @@ export const AttackTrend7Days: React.FC = () => {
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-700/80 bg-[#0e1320] p-4.5 shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-zinc-800/80">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-sky-400" />
-          <h3 className="text-xs font-semibold text-white tracking-tight">
-            Attack Trend <span className="text-zinc-400 font-normal">(Last 7 Days)</span>
-          </h3>
-        </div>
+        <h3 className="text-xs font-semibold text-white tracking-tight">
+          Attack Trend <span className="text-zinc-400 font-normal">(Last 7 Days)</span>
+        </h3>
         <span className="rounded bg-sky-950/40 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400 border border-sky-800/40">
           {hitCount.toLocaleString()}
         </span>

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Download, FileArchive } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface DownloadRow {
@@ -66,13 +66,10 @@ export const TenantDownloadRequests: React.FC = () => {
             {requests.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-10 text-center text-zinc-500 font-mono text-xs">
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <FileArchive className="h-5 w-5 text-zinc-600 animate-pulse" />
-                    <span>
-                      No download packages requested yet. Use the Reports tab to download session
-                      intelligence briefs.
-                    </span>
-                  </div>
+                  <span>
+                    No download packages requested yet. Use the Reports tab to download session
+                    intelligence briefs.
+                  </span>
                 </td>
               </tr>
             ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const FooterBanner: React.FC = () => {
   return (
@@ -9,13 +9,10 @@ export const FooterBanner: React.FC = () => {
       {/* Callout Card Banner */}
       <div className="rounded-xl border border-zinc-800/80 bg-gradient-to-r from-[#0e1320] via-zinc-900/40 to-[#0e1320] p-4 sm:p-5 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-4 w-4 text-sky-400 shrink-0" />
-            <p className="text-xs sm:text-sm italic text-zinc-300">
-              &ldquo;Every attack tells a story. Explore the data. Understand the threats. Build a
-              safer digital world.&rdquo;
-            </p>
-          </div>
+          <p className="text-xs sm:text-sm italic text-zinc-300">
+            &ldquo;Every attack tells a story. Explore the data. Understand the threats. Build a
+            safer digital world.&rdquo;
+          </p>
 
           <a
             href="#reports"

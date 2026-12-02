@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { ShieldAlert, Bug } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
 interface ThreatCategory {
@@ -126,12 +125,9 @@ export const TenantThreatDistribution: React.FC = () => {
     <div className="rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm flex flex-col justify-between h-full">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-zinc-800/60">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="h-4 w-4 text-rose-400" />
-          <h3 className="text-sm font-semibold text-white tracking-tight">
-            Threat Severity & Exploits
-          </h3>
-        </div>
+        <h3 className="text-sm font-semibold text-white tracking-tight">
+          Threat Severity & Exploits
+        </h3>
         <div className="flex items-center gap-2 font-mono text-[10px]">
           {hitCount > 0 && (
             <span className="text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
@@ -225,8 +221,8 @@ export const TenantThreatDistribution: React.FC = () => {
       {/* Top Exploit Signatures */}
       <div className="pt-3 border-t border-zinc-800/60">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-medium text-zinc-400 uppercase font-mono flex items-center gap-1.5">
-            <Bug className="h-3 w-3 text-sky-400" /> Top Targeted Exploits
+          <span className="text-[11px] font-medium text-zinc-400 uppercase font-mono">
+            Top Targeted Exploits
           </span>
           <span className="text-[10px] font-mono text-zinc-500">Hits (Live Track)</span>
         </div>

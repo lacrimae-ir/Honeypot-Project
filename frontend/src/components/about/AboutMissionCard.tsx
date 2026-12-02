@@ -1,14 +1,13 @@
 "use client";
 
 import React from "react";
-import { Clock, Globe, ShieldCheck, Users } from "lucide-react";
 
 export const AboutMissionCard: React.FC = () => {
   const highlights = [
-    { label: "Real-time attack data", icon: Clock },
-    { label: "Global coverage", icon: Globe },
-    { label: "Actionable intelligence", icon: ShieldCheck },
-    { label: "Open for a safer internet", icon: Users },
+    { label: "Real-time attack data" },
+    { label: "Global coverage" },
+    { label: "Actionable intelligence" },
+    { label: "Open for a safer internet" },
   ];
 
   return (
@@ -40,17 +39,12 @@ export const AboutMissionCard: React.FC = () => {
 
           {/* 2x2 Feature Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            {highlights.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.label} className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <span className="text-xs font-medium text-zinc-200">{item.label}</span>
-                </div>
-              );
-            })}
+            {highlights.map((item) => (
+              <div key={item.label} className="flex items-center gap-2.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shrink-0" />
+                <span className="text-xs font-medium text-zinc-200">{item.label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

@@ -1,16 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  FileText,
-  Database,
-  Sliders,
-  Download,
-  Key,
-  ShieldCheck,
-  Check,
-  ExternalLink,
-} from "lucide-react";
+import { Download, Check, ExternalLink } from "lucide-react";
 
 interface TenantQuickActionsProps {
   onNavigateTab: (tabId: string) => void;
@@ -44,17 +35,12 @@ export const TenantQuickActions: React.FC<TenantQuickActionsProps> = ({ onNaviga
           onClick={() => onNavigateTab("honeypot-data")}
           className="w-full flex items-center justify-between p-3 rounded-xl border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:border-sky-500/50 transition-all text-left cursor-pointer group"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20 group-hover:bg-sky-500/20">
-              <Database className="h-4 w-4" />
+          <div>
+            <div className="text-xs font-semibold text-white group-hover:text-sky-300">
+              Explore Honeypot Telemetry
             </div>
-            <div>
-              <div className="text-xs font-semibold text-white group-hover:text-sky-300">
-                Explore Honeypot Telemetry
-              </div>
-              <div className="text-[10px] text-zinc-400">
-                Inspect 1.82 TB of captured protocol payloads
-              </div>
+            <div className="text-[10px] text-zinc-400">
+              Inspect 1.82 TB of captured protocol payloads
             </div>
           </div>
           <ExternalLink className="h-3.5 w-3.5 text-zinc-500 group-hover:text-sky-400 transition-colors" />
@@ -66,17 +52,12 @@ export const TenantQuickActions: React.FC<TenantQuickActionsProps> = ({ onNaviga
           onClick={handleDownloadReport}
           className="w-full flex items-center justify-between p-3 rounded-xl border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:border-sky-500/50 transition-all text-left cursor-pointer group"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 group-hover:bg-purple-500/20">
-              <FileText className="h-4 w-4" />
+          <div>
+            <div className="text-xs font-semibold text-white group-hover:text-purple-300">
+              Download Q3 Threat Report (PDF)
             </div>
-            <div>
-              <div className="text-xs font-semibold text-white group-hover:text-purple-300">
-                Download Q3 Threat Report (PDF)
-              </div>
-              <div className="text-[10px] text-zinc-400">
-                1.2 GB comprehensive global intelligence dossier
-              </div>
+            <div className="text-[10px] text-zinc-400">
+              1.2 GB comprehensive global intelligence dossier
             </div>
           </div>
           {downloading ? (
@@ -94,17 +75,12 @@ export const TenantQuickActions: React.FC<TenantQuickActionsProps> = ({ onNaviga
           onClick={() => onNavigateTab("data-usage")}
           className="w-full flex items-center justify-between p-3 rounded-xl border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:border-sky-500/50 transition-all text-left cursor-pointer group"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 group-hover:bg-emerald-500/20">
-              <ShieldCheck className="h-4 w-4" />
+          <div>
+            <div className="text-xs font-semibold text-white group-hover:text-emerald-300">
+              Manage Data Usage & Requests
             </div>
-            <div>
-              <div className="text-xs font-semibold text-white group-hover:text-emerald-300">
-                Manage Data Usage & Requests
-              </div>
-              <div className="text-[10px] text-zinc-400">
-                Submit PCAP extraction or check download quota
-              </div>
+            <div className="text-[10px] text-zinc-400">
+              Submit PCAP extraction or check download quota
             </div>
           </div>
           <ExternalLink className="h-3.5 w-3.5 text-zinc-500 group-hover:text-emerald-400 transition-colors" />
@@ -116,17 +92,12 @@ export const TenantQuickActions: React.FC<TenantQuickActionsProps> = ({ onNaviga
           onClick={() => onNavigateTab("settings")}
           className="w-full flex items-center justify-between p-3 rounded-xl border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:border-sky-500/50 transition-all text-left cursor-pointer group"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 group-hover:bg-cyan-500/20">
-              <Sliders className="h-4 w-4" />
+          <div>
+            <div className="text-xs font-semibold text-white group-hover:text-cyan-300">
+              Tenant Settings & API Access
             </div>
-            <div>
-              <div className="text-xs font-semibold text-white group-hover:text-cyan-300">
-                Tenant Settings & API Access
-              </div>
-              <div className="text-[10px] text-zinc-400">
-                Configure 2FA, session timeout, and alert webhooks
-              </div>
+            <div className="text-[10px] text-zinc-400">
+              Configure 2FA, session timeout, and alert webhooks
             </div>
           </div>
           <ExternalLink className="h-3.5 w-3.5 text-zinc-500 group-hover:text-cyan-400 transition-colors" />
@@ -135,10 +106,7 @@ export const TenantQuickActions: React.FC<TenantQuickActionsProps> = ({ onNaviga
 
       {/* API Key Health Badge */}
       <div className="p-3 rounded-xl border border-zinc-800 bg-zinc-900/40 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2">
-          <Key className="h-3.5 w-3.5 text-zinc-400" />
-          <span className="text-zinc-300 font-mono text-[11px]">API Key: cs_live_9a4f***</span>
-        </div>
+        <span className="text-zinc-300 font-mono text-[11px]">API Key: cs_live_9a4f***</span>
         <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
           Active
         </span>
