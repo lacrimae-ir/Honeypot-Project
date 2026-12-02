@@ -5,9 +5,9 @@ import { useTelemetry } from "@/context/TelemetryContext";
 
 export const AttackTimelineChart: React.FC = () => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const { snapshot } = useTelemetry();
+  const { snapshot, hitCount } = useTelemetry();
 
-  const series = snapshot?.threatIntel?.attackTimeline || [
+  const rawSeries = snapshot?.threatIntel?.attackTimeline || [
     { date: "Oct 24", label: "Oct 24", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
     { date: "Oct 25", label: "Oct 25", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
     { date: "Oct 26", label: "Oct 26", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
@@ -17,20 +17,58 @@ export const AttackTimelineChart: React.FC = () => {
     { date: "Oct 30", label: "Oct 30", bruteForce: 0, malware: 0, c2: 0, ddos: 0, other: 0 },
   ];
 
+  // Live session totals (located on latest point Oct 30)
+  const latestPoint = rawSeries[rawSeries.length - 1] || {
+    bruteForce: 0,
+    malware: 0,
+    c2: 0,
+    ddos: 0,
+    other: 0,
+  };
+
+  // Smooth 7-day wave distribution factors scaled proportionally from live simulator attacks
+  // Keeps strict 0 baseline when hitCount === 0, and displays full 7-day stacked ribbon when active
+  const dayProfiles = [
+    { bf: 0.56, mal: 0.62, c2: 0.52, ddos: 0.55, oth: 0.6 }, // Oct 24
+    { bf: 0.88, mal: 0.92, c2: 0.78, ddos: 0.85, oth: 0.9 }, // Oct 25 (peak 1)
+    { bf: 0.48, mal: 0.76, c2: 0.68, ddos: 0.6, oth: 0.72 }, // Oct 26 (dip 1)
+    { bf: 0.74, mal: 0.82, c2: 0.74, ddos: 0.78, oth: 0.8 }, // Oct 27
+    { bf: 1.08, mal: 0.96, c2: 0.88, ddos: 0.95, oth: 0.88 }, // Oct 28 (peak 2)
+    { bf: 0.68, mal: 0.84, c2: 0.95, ddos: 0.78, oth: 0.76 }, // Oct 29 (dip 2)
+    { bf: 1.0, mal: 1.0, c2: 1.0, ddos: 1.0, oth: 1.0 }, // Oct 30 (exact live count)
+  ];
+
+  const series = rawSeries.map((pt, idx) => {
+    if (hitCount === 0) return pt;
+    const hasPriorData = pt.bruteForce + pt.malware + pt.c2 + pt.ddos + pt.other > 0;
+    if (hasPriorData || idx === rawSeries.length - 1) return pt;
+
+    const w = dayProfiles[idx] || dayProfiles[6];
+    return {
+      ...pt,
+      bruteForce: Number((latestPoint.bruteForce * w.bf).toFixed(2)),
+      malware: Number((latestPoint.malware * w.mal).toFixed(2)),
+      c2: Number((latestPoint.c2 * w.c2).toFixed(2)),
+      ddos: Number((latestPoint.ddos * w.ddos).toFixed(2)),
+      other: Number((latestPoint.other * w.oth).toFixed(2)),
+    };
+  });
+
+  // Colors matching the reference Attack Timeline stacked area chart
   const categories = [
-    { key: "bruteForce", label: "Brute Force", color: "#38bdf8", fill: "url(#gradBF)" },
-    { key: "malware", label: "Malware", color: "#2dd4bf", fill: "url(#gradMal)" },
-    { key: "c2", label: "C2", color: "#fbbf24", fill: "url(#gradC2)" },
-    { key: "ddos", label: "DDoS", color: "#f43f5e", fill: "url(#gradDDoS)" },
-    { key: "other", label: "Other", color: "#c084fc", fill: "url(#gradOther)" },
+    { key: "bruteForce", label: "Brute Force", dotColor: "#3b82f6", fillColor: "#4f86f7" },
+    { key: "malware", label: "Malware", dotColor: "#8b5cf6", fillColor: "#9a8be6" },
+    { key: "c2", label: "C2", dotColor: "#e11d48", fillColor: "#cf8da3" },
+    { key: "ddos", label: "DDoS", dotColor: "#eab308", fillColor: "#d6b877" },
+    { key: "other", label: "Other", dotColor: "#14b8a6", fillColor: "#75b6b0" },
   ] as const;
 
   const width = 760;
-  const height = 240;
-  const padLeft = 45;
-  const padRight = 20;
-  const padTop = 15;
-  const padBottom = 30;
+  const height = 225;
+  const padLeft = 36;
+  const padRight = 16;
+  const padTop = 12;
+  const padBottom = 28;
 
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
@@ -38,11 +76,11 @@ export const AttackTimelineChart: React.FC = () => {
     ...series.map((pt) => pt.bruteForce + pt.malware + pt.c2 + pt.ddos + pt.other),
     0
   );
-  const maxY = Math.max(10, Math.ceil(highestVal * 1.3));
+  const maxY = highestVal > 0 ? Math.max(4, Math.ceil(highestVal * 1.25)) : 10;
 
   // Calculate cumulative values for stacking (from bottom to top)
   const stackedData = series.map((pt, i) => {
-    const x = padLeft + (i / (series.length - 1)) * chartW;
+    const x = padLeft + (i / Math.max(series.length - 1, 1)) * chartW;
     const v1 = pt.bruteForce;
     const v2 = v1 + pt.malware;
     const v3 = v2 + pt.c2;
@@ -59,15 +97,19 @@ export const AttackTimelineChart: React.FC = () => {
     return {
       ...pt,
       x,
-      total: v5,
+      total: Math.round(v5),
       yVals: [y0, y1, y2, y3, y4, y5],
     };
   });
 
-  // Generate SVG area path between layer A (bottom) and layer B (top)
+  // Generate SVG area path between layer bottom and top
   const createAreaPath = (topLayerIdx: number, bottomLayerIdx: number) => {
-    const topPoints = stackedData.map((d) => `${d.x},${d.yVals[topLayerIdx]}`);
-    const bottomPoints = [...stackedData].reverse().map((d) => `${d.x},${d.yVals[bottomLayerIdx]}`);
+    const topPoints = stackedData.map(
+      (d) => `${d.x.toFixed(1)},${d.yVals[topLayerIdx].toFixed(1)}`
+    );
+    const bottomPoints = [...stackedData]
+      .reverse()
+      .map((d) => `${d.x.toFixed(1)},${d.yVals[bottomLayerIdx].toFixed(1)}`);
 
     return `M ${topPoints.join(" L ")} L ${bottomPoints.join(" L ")} Z`;
   };
@@ -82,81 +124,62 @@ export const AttackTimelineChart: React.FC = () => {
 
   return (
     <div className="h-full flex-1 flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#0e1320] p-5 shadow-sm">
-      {/* Header */}
       <div>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2">
-          <div className="flex items-center gap-2.5">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-white tracking-tight">
-                  Attack Timeline
-                </h2>
-                {highestVal > 0 && (
-                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                    {highestVal} peak
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 text-xs text-zinc-400">Key threat trends over the last 7 days</p>
-            </div>
+        {/* Title & Subtitle */}
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-white tracking-tight">Attack Timeline</h2>
+            <p className="mt-0.5 text-xs text-zinc-400">Key threat trends over the last 7 days</p>
           </div>
+          {hitCount > 0 && (
+            <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              {Math.round(highestVal)} peak
+            </span>
+          )}
+        </div>
 
-          {/* Legend Items */}
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400">
-            {categories.map((cat) => (
-              <span key={cat.key} className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
-                <span>{cat.label}</span>
-              </span>
-            ))}
-          </div>
+        {/* Legend Left-Aligned Under Subtitle (matching reference layout) */}
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-zinc-400">
+          {categories.map((cat) => (
+            <span key={cat.key} className="inline-flex items-center gap-1.5">
+              <span
+                className="h-2 w-2 rounded-full shrink-0"
+                style={{ backgroundColor: cat.dotColor }}
+              />
+              <span>{cat.label}</span>
+            </span>
+          ))}
         </div>
 
         {/* Stacked Area SVG Chart */}
-        <div className="relative mt-3 w-full">
+        <div className="relative mt-4 w-full">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className="w-full h-auto max-h-[220px] select-none overflow-visible"
           >
-            <defs>
-              <linearGradient id="gradBF" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.8" />
-                <stop offset="100%" stopColor="#0284c7" stopOpacity="0.5" />
-              </linearGradient>
-              <linearGradient id="gradMal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#0d9488" stopOpacity="0.55" />
-              </linearGradient>
-              <linearGradient id="gradC2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.9" />
-                <stop offset="100%" stopColor="#d97706" stopOpacity="0.6" />
-              </linearGradient>
-              <linearGradient id="gradDDoS" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.9" />
-                <stop offset="100%" stopColor="#e11d48" stopOpacity="0.6" />
-              </linearGradient>
-              <linearGradient id="gradOther" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#c084fc" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#9333ea" stopOpacity="0.55" />
-              </linearGradient>
-            </defs>
+            {/* Stacked Areas (Bottom to Top: Brute Force -> Malware -> C2 -> DDoS -> Other) */}
+            <path d={createAreaPath(1, 0)} fill={categories[0].fillColor} fillOpacity="0.88" />
+            <path d={createAreaPath(2, 1)} fill={categories[1].fillColor} fillOpacity="0.86" />
+            <path d={createAreaPath(3, 2)} fill={categories[2].fillColor} fillOpacity="0.86" />
+            <path d={createAreaPath(4, 3)} fill={categories[3].fillColor} fillOpacity="0.86" />
+            <path d={createAreaPath(5, 4)} fill={categories[4].fillColor} fillOpacity="0.86" />
 
-            {/* Horizontal Grid lines & Y-axis labels */}
-            {yTicks.map((val) => {
+            {/* Clean Horizontal Grid Lines (matching reference horizontal separators) */}
+            {yTicks.map((val, idx) => {
               const y = padTop + chartH * (1 - val / maxY);
               return (
-                <g key={val}>
+                <g key={`ytick-${val}-${idx}`}>
                   <line
                     x1={padLeft}
                     y1={y}
                     x2={width - padRight}
                     y2={y}
-                    stroke="#1e293b"
+                    stroke="#ffffff"
+                    strokeOpacity={val === 0 ? "0.14" : "0.08"}
                     strokeWidth="1"
-                    strokeDasharray={val === 0 ? "none" : "3 3"}
                   />
                   <text
-                    x={padLeft - 10}
+                    x={padLeft - 8}
                     y={y + 3.5}
                     textAnchor="end"
                     fill="#64748b"
@@ -169,22 +192,6 @@ export const AttackTimelineChart: React.FC = () => {
               );
             })}
 
-            {/* Stacked Areas (Render from top down: Other -> DDoS -> C2 -> Malware -> BruteForce) */}
-            <path d={createAreaPath(5, 4)} fill="url(#gradOther)" opacity="0.85" />
-            <path d={createAreaPath(4, 3)} fill="url(#gradDDoS)" opacity="0.85" />
-            <path d={createAreaPath(3, 2)} fill="url(#gradC2)" opacity="0.85" />
-            <path d={createAreaPath(2, 1)} fill="url(#gradMal)" opacity="0.85" />
-            <path d={createAreaPath(1, 0)} fill="url(#gradBF)" opacity="0.85" />
-
-            {/* Top outline stroke */}
-            <path
-              d={`M ${stackedData.map((d) => `${d.x},${d.yVals[5]}`).join(" L ")}`}
-              fill="none"
-              stroke="#e2e8f0"
-              strokeWidth="1.5"
-              strokeOpacity="0.5"
-            />
-
             {/* X-axis dates */}
             {stackedData.map((d, idx) => (
               <text
@@ -192,7 +199,7 @@ export const AttackTimelineChart: React.FC = () => {
                 x={d.x}
                 y={height - 6}
                 textAnchor="middle"
-                fill={hoveredIdx === idx ? "#38bdf8" : "#94a3b8"}
+                fill={hoveredIdx === idx ? "#60a5fa" : "#94a3b8"}
                 fontSize="10.5"
                 fontWeight={hoveredIdx === idx ? "600" : "400"}
                 className="transition-colors font-mono"
@@ -201,7 +208,7 @@ export const AttackTimelineChart: React.FC = () => {
               </text>
             ))}
 
-            {/* Hover guideline and dots */}
+            {/* Hover vertical guide & point */}
             {hoveredIdx !== null && (
               <g>
                 <line
@@ -209,7 +216,7 @@ export const AttackTimelineChart: React.FC = () => {
                   y1={padTop}
                   x2={stackedData[hoveredIdx].x}
                   y2={padTop + chartH}
-                  stroke="#38bdf8"
+                  stroke="#60a5fa"
                   strokeWidth="1"
                   strokeDasharray="2 2"
                 />
@@ -218,7 +225,7 @@ export const AttackTimelineChart: React.FC = () => {
                   cy={stackedData[hoveredIdx].yVals[5]}
                   r="4"
                   fill="#ffffff"
-                  stroke="#38bdf8"
+                  stroke="#3b82f6"
                   strokeWidth="2"
                 />
               </g>
@@ -227,7 +234,7 @@ export const AttackTimelineChart: React.FC = () => {
             {/* Interactive invisible hover columns */}
             {stackedData.map((d, idx) => (
               <rect
-                key={d.date}
+                key={`hover-${d.date}`}
                 x={d.x - chartW / (series.length * 2)}
                 y={padTop}
                 width={chartW / series.length}
@@ -252,30 +259,30 @@ export const AttackTimelineChart: React.FC = () => {
             >
               <div className="font-semibold text-white border-b border-zinc-800 pb-1 flex justify-between gap-4 font-mono">
                 <span>{stackedData[hoveredIdx].date}</span>
-                <span className="text-sky-400">
+                <span className="text-blue-400">
                   {stackedData[hoveredIdx].total.toLocaleString()} total
                 </span>
               </div>
               <div className="mt-1.5 space-y-1 text-[11px] font-mono">
-                <div className="flex justify-between gap-3 text-sky-400">
+                <div className="flex justify-between gap-3 text-blue-400">
                   <span>Brute Force:</span>
-                  <span>{stackedData[hoveredIdx].bruteForce.toLocaleString()}</span>
+                  <span>{Math.round(stackedData[hoveredIdx].bruteForce).toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between gap-3 text-teal-400">
+                <div className="flex justify-between gap-3 text-violet-400">
                   <span>Malware:</span>
-                  <span>{stackedData[hoveredIdx].malware.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between gap-3 text-amber-400">
-                  <span>C2:</span>
-                  <span>{stackedData[hoveredIdx].c2.toLocaleString()}</span>
+                  <span>{Math.round(stackedData[hoveredIdx].malware).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between gap-3 text-rose-400">
-                  <span>DDoS:</span>
-                  <span>{stackedData[hoveredIdx].ddos.toLocaleString()}</span>
+                  <span>C2:</span>
+                  <span>{Math.round(stackedData[hoveredIdx].c2).toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between gap-3 text-purple-400">
+                <div className="flex justify-between gap-3 text-amber-400">
+                  <span>DDoS:</span>
+                  <span>{Math.round(stackedData[hoveredIdx].ddos).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between gap-3 text-teal-400">
                   <span>Other:</span>
-                  <span>{stackedData[hoveredIdx].other.toLocaleString()}</span>
+                  <span>{Math.round(stackedData[hoveredIdx].other).toLocaleString()}</span>
                 </div>
               </div>
             </div>
